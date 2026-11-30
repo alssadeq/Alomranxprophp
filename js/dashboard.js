@@ -51,7 +51,7 @@
     showToast._t = setTimeout(() => toast.classList.add('hidden'), 3200);
   }
 
-  const CATEGORY_LABELS = { residential: 'سكني', commercial: 'تجاري', industrial: 'صناعي' };
+  const CATEGORY_LABELS = { commercial: 'تجاري', residential: 'سكني', warehouse: 'مستودعات تجارية', industrial: 'صناعي' };
 
   /* ============================= صفحة إعداد الحساب الأول ============================= */
 
@@ -709,9 +709,7 @@
             <div class="form-field">
               <label>التصنيف</label>
               <select id="ew-category">
-                <option value="residential" ${work.category === 'residential' ? 'selected' : ''}>سكني</option>
-                <option value="commercial" ${work.category === 'commercial' ? 'selected' : ''}>تجاري</option>
-                <option value="industrial" ${work.category === 'industrial' ? 'selected' : ''}>صناعي</option>
+                ${Object.entries(CATEGORY_LABELS).map(([k, v]) => `<option value="${k}" ${work.category === k ? 'selected' : ''}>${v}</option>`).join('')}
               </select>
             </div>
             <div class="bi-field">

@@ -147,6 +147,9 @@ function work_index(array $works, string $id): int {
 }
 function work_label(array $w): string { return str_val($w['title']['ar'] ?? '') ?: str_val($w['title']['en'] ?? ''); }
 
+// تصنيفات الأعمال: تجاري، سكني، مستودعات تجارية، صناعي
+const WORK_CATEGORIES = ['commercial', 'residential', 'warehouse', 'industrial'];
+
 function api_works_list(): void {
     $u = require_login();
     $all = get_works();
@@ -162,6 +165,7 @@ function api_works_create(): void {
     $city = bi($b['city'] ?? null);
     $category = $b['category'] ?? null;
     if ($title['ar'] === '' || $city['ar'] === '' || !$category) send_json(['error' => 'الاسم والمدينة والتصنيف حقول مطلوبة (على الأقل بالعربي).'], 400);
+    if (!in_array($category, WORK_CATEGORIES, true)) send_json(['error' => 'التصنيف غير معروف.'], 400);
     $work = works_mutate(function (&$works) use ($b, $title, $city, $category) {
         $max = 0;
         foreach ($works as $w) $max = max($max, $w['order'] ?? 0);
@@ -190,7 +194,10 @@ function api_works_update(string $id): void {
         $w = &$works[$i];
         foreach (['title', 'city', 'meta', 'area', 'description', 'owner', 'projectType', 'executedBy'] as $k) if (body_has($b, $k)) $w[$k] = bi($b[$k], $w[$k] ?? null);
         if (body_has($b, 'showCard')) $w['showCard'] = $b['showCard'] !== false;
-        if (body_has($b, 'category')) $w['category'] = $b['category'];
+        if (body_has($b, 'category')) {
+            if (!in_array($b['category'], WORK_CATEGORIES, true)) send_json(['error' => 'التصنيف غير معروف.'], 400);
+            $w['category'] = $b['category'];
+        }
         $old = $w['images'] ?? [];
         if (body_has($b, 'images')) {
             if (!is_list($b['images'])) send_json(['error' => 'قائمة الصور غير صحيحة.'], 400);

@@ -105,6 +105,7 @@ const PD_ICONS = {
   photos: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
   residential: '<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>',
   commercial: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h2M14 7h2M8 11h2M14 11h2M8 15h2M14 15h2"/></svg>',
+  warehouse: '<svg viewBox="0 0 24 24"><path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-7h10v7"/><path d="M7 17h10"/><path d="M10 11h4"/></svg>',
   industrial: '<svg viewBox="0 0 24 24"><path d="M2 21V10l10-6 10 6v11"/><path d="M6 21v-8h12v8M6 16h12M6 19h12"/></svg>',
 };
 const PD_TEXT = {

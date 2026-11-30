@@ -7,8 +7,8 @@
 // =============================================================
 
 const CATEGORY_LABELS = {
-  ar: { residential: 'سكني', commercial: 'تجاري', industrial: 'صناعي' },
-  en: { residential: 'Residential', commercial: 'Commercial', industrial: 'Industrial' },
+  ar: { commercial: 'تجاري', residential: 'سكني', warehouse: 'مستودعات تجارية', industrial: 'صناعي' },
+  en: { commercial: 'Commercial', residential: 'Residential', warehouse: 'Commercial Warehouses', industrial: 'Industrial' },
 };
 
 /* =============================================================
@@ -61,6 +61,7 @@ const STATIC_TEXT = {
   filterResidential: { ar: 'سكني', en: 'Residential' },
   filterCommercial: { ar: 'تجاري', en: 'Commercial' },
   filterIndustrial: { ar: 'صناعي', en: 'Industrial' },
+  filterWarehouse: { ar: 'مستودعات تجارية', en: 'Warehouses' },
   areaLabel: { ar: 'المساحة', en: 'Area' },
 
   contactEyebrow: { ar: 'تواصل معنا', en: 'Contact Us' },
