@@ -687,6 +687,27 @@ function applyHeroBackground(selector, url) {
   section.classList.add('has-custom-bg');
 }
 
+/* رأس الصفحات الفرعية مثل الصفحة الرئيسية: صورة البنر بعرض كامل في الأعلى، والنص تحتها مباشرة على خلفية فاتحة */
+function splitPageHero() {
+  document.querySelectorAll('.page-hero').forEach((sec) => {
+    const m = (sec.style.backgroundImage || '').match(/url\(["']?(.*?)["']?\)/)
+      || (sec.style.getPropertyValue('--hero-bg-image') || '').match(/url\(["']?(.*?)["']?\)/);
+    const url = m ? m[1] : '';
+    sec.classList.add('ph-split');
+    sec.classList.remove('has-custom-bg', 'has-bg-image', 'bg-text-light', 'bg-text-dark');
+    sec.style.backgroundImage = ''; sec.style.removeProperty('--hero-bg-image');
+    let band = sec.querySelector(':scope > .page-hero-banner');
+    if (!url) { if (band) band.remove(); sec.classList.remove('ph-has-banner'); return; }
+    if (!band) { band = document.createElement('div'); band.className = 'page-hero-banner'; sec.prepend(band); }
+    if (band.dataset.src !== url) {
+      band.dataset.src = url;
+      const title = (sec.querySelector('h1') || {}).textContent || '';
+      band.innerHTML = `<img src="${escapeAttr(url)}" alt="${escapeAttr(title.trim())}" fetchpriority="high" decoding="async">`;
+    }
+    sec.classList.add('ph-has-banner');
+  });
+}
+
 function applyLogo(logoUrl) {
   if (!logoUrl) return;
   document.querySelectorAll('.brand-mark img').forEach(img => { img.src = logoUrl; });
@@ -1472,12 +1493,13 @@ function revealSite() {
       applyCompanyProfile(settings.companyProfile);
       // صور الأقسام وخلفياتها تُطبَّق فوراً (ثم مرة أخرى بعد بناء بطاقات الأعمال)
       applySectionSettings(settings.pageSections, settings.customBanners);
+      splitPageHero();
     }
     const projectLogo = settings ? settings.projectLogo : null;
     await renderFeaturedWorks(projectLogo);
     await renderAllWorks(projectLogo);
     // بعد بناء بطاقات الأعمال ديناميكياً، حتى يجد لون "صندوق" القسم بطاقات فعلية يطبّق عليها
-    if (settings) applySectionSettings(settings.pageSections, settings.customBanners);
+    if (settings) { applySectionSettings(settings.pageSections, settings.customBanners); splitPageHero(); }
   }
 
   dynamicRerenderFn = renderAll; // يُستدعى تلقائياً عند تبديل اللغة
