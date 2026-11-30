@@ -90,6 +90,9 @@ if (str_starts_with($path, '/api/')) {
         'GET /api/settings' => 'api_settings_full',
         'PUT /api/settings/logo' => fn() => settings_image_field('logo'),
         'PUT /api/settings/favicon' => fn() => settings_image_field('favicon'),
+        'POST /api/settings/company-profile' => 'api_company_profile_upload',
+        'PATCH /api/settings/company-profile' => 'api_company_profile_patch',
+        'DELETE /api/settings/company-profile' => 'api_company_profile_delete',
         'DELETE /api/settings/logo' => fn() => settings_image_field('logo', true),
         'DELETE /api/settings/favicon' => fn() => settings_image_field('favicon', true),
         'DELETE /api/settings/project-logo' => fn() => api_settings_logo_image_delete('projectLogo'),
@@ -220,6 +223,9 @@ if (!$isGet) send_json(['error' => 'غير مسموح.'], 405);
 
 /* ============================= الصفحات ============================= */
 
+// ملف الشركة التعريفي: /profile.pdf (عرض داخل المتصفح) و /profile.pdf?download=1 (تحميل)
+if ($path === '/profile.pdf') serve_company_profile(isset($_GET['download']));
+
 // الروابط القديمة بامتداد ‎.html تُحوَّل للرابط النظيف
 if (preg_match('#^/([a-z0-9-]+)\.html$#i', $path, $m)) {
     $name = strtolower($m[1]);
@@ -235,6 +241,10 @@ if ($clean !== null && in_array($clean, ADMIN_PAGES, true)) {
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
     send_html((string)file_get_contents(__DIR__ . "/$clean.html"));
+}
+if ($clean === 'profile') {
+    header('Cache-Control: no-cache');
+    send_html((string)file_get_contents(__DIR__ . '/profile.html'));
 }
 if ($clean === 'brief') {
     header('Cache-Control: no-cache');

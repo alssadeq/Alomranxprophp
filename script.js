@@ -62,6 +62,7 @@ const STATIC_TEXT = {
   filterCommercial: { ar: 'تجاري', en: 'Commercial' },
   filterIndustrial: { ar: 'صناعي', en: 'Industrial' },
   filterWarehouse: { ar: 'مستودعات تجارية', en: 'Warehouses' },
+  profileBtn: { ar: 'استعراض ملف الشركة', en: 'View company profile' },
   areaLabel: { ar: 'المساحة', en: 'Area' },
 
   contactEyebrow: { ar: 'تواصل معنا', en: 'Contact Us' },
@@ -1449,6 +1450,7 @@ function revealSite() {
       applyPartners(settings.partners);
       applyTeam(settings.team);
       applyContent(settings.content);
+      applyCompanyProfile(settings.companyProfile);
       // صور الأقسام وخلفياتها تُطبَّق فوراً (ثم مرة أخرى بعد بناء بطاقات الأعمال)
       applySectionSettings(settings.pageSections, settings.customBanners);
     }
@@ -1555,3 +1557,10 @@ function applyTextHighlight() {
     io.observe(n);
   }), 600);
 })();
+
+/* زر «استعراض ملف الشركة» في صفحة من نحن: يظهر فقط عند رفع الملف وتفعيل إظهاره من لوحة التحكم */
+function applyCompanyProfile(p) {
+  const el = document.getElementById('companyProfileCta');
+  if (!el) return;
+  el.hidden = !(p && p.file && p.visible !== false);
+}

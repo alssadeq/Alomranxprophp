@@ -1118,3 +1118,104 @@ function api_custom_banner_delete(string $page, string $id): void {
     log_activity('delete', 'settings', 'حذف بنر من صفحة ' . $page);
     send_json(['ok' => true]);
 }
+
+/* ---------- ملف الشركة التعريفي (البروفايل PDF) ----------
+   يُرفع من لوحة التحكم (تبويب «من نحن»)، ويُحفظ في data/uploads باسم عشوائي،
+   ويُعرض للزوار على /profile (عارض داخل المتصفح) و /profile.pdf (الملف نفسه). */
+const COMPANY_PROFILE_MAX = 60 * 1024 * 1024;
+
+function company_profile_meta(): array {
+    $p = get_settings()['companyProfile'] ?? null;
+    return is_array($p) ? $p : [];
+}
+
+function company_profile_path(?array $meta = null): ?string {
+    $meta = $meta ?? company_profile_meta();
+    $f = (string)($meta['file'] ?? '');
+    if (!preg_match('/^company-profile-[a-f0-9]{16}\.pdf$/', $f)) return null;
+    $path = UPLOADS_DIR . '/' . $f;
+    return is_file($path) ? $path : null;
+}
+
+function api_company_profile_upload(): void {
+    $u = require_admin();
+    if (empty($_FILES) && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) send_json(['error' => 'حجم الملف أكبر من المسموح في إعدادات الاستضافة.'], 400);
+    $f = uploaded_files('profile')[0] ?? null;
+    if (!$f) send_json(['error' => 'اختر ملف PDF.'], 400);
+    if (in_array($f['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) || $f['size'] > COMPANY_PROFILE_MAX) send_json(['error' => 'حجم الملف أكبر من 60MB.'], 400);
+    if ($f['error'] !== UPLOAD_ERR_OK || !is_upload($f['tmp'])) send_json(['error' => 'تعذر رفع الملف.'], 400);
+    $head = (string)@file_get_contents($f['tmp'], false, null, 0, 1024);
+    if (!str_contains($head, '%PDF-')) send_json(['error' => 'الملف ليس PDF صالحاً.'], 400);
+    if (!is_dir(UPLOADS_DIR)) @mkdir(UPLOADS_DIR, 0755, true);
+    $name = 'company-profile-' . bin2hex(random_bytes(8)) . '.pdf';
+    if (!move_upload($f['tmp'], UPLOADS_DIR . '/' . $name)) send_json(['error' => 'تعذر حفظ الملف على الخادم.'], 500);
+    @chmod(UPLOADS_DIR . '/' . $name, 0644);
+    $orig = mb_slice(preg_replace('/[\x00-\x1F\x7F]/u', '', (string)$f['name']), 120);
+    $old = null;
+    $s = settings_mutate(function (&$s) use ($name, $orig, $f, &$old) {
+        $cur = is_array($s['companyProfile'] ?? null) ? $s['companyProfile'] : [];
+        $old = $cur['file'] ?? null;
+        $s['companyProfile'] = ['file' => $name, 'name' => $orig, 'size' => (int)$f['size'], 'updatedAt' => now_iso(), 'visible' => ($cur['visible'] ?? true) !== false];
+    });
+    if ($old && $old !== $name && preg_match('/^company-profile-[a-f0-9]{16}\.pdf$/', $old)) @unlink(UPLOADS_DIR . '/' . $old);
+    log_activity('update', 'settings', 'رفع ملف الشركة التعريفي: ' . $orig);
+    send_json(['ok' => true, 'companyProfile' => $s['companyProfile']]);
+}
+
+function api_company_profile_patch(): void {
+    require_admin();
+    $v = json_body()['visible'] ?? null;
+    if (!is_bool($v)) send_json(['error' => 'قيمة visible يجب أن تكون true أو false.'], 400);
+    $s = settings_mutate(function (&$s) use ($v) {
+        if (!is_array($s['companyProfile'] ?? null)) return [404, 'لم يُرفع ملف تعريفي بعد.'];
+        $s['companyProfile']['visible'] = $v;
+    });
+    send_json(['ok' => true, 'companyProfile' => $s['companyProfile']]);
+}
+
+function api_company_profile_delete(): void {
+    require_admin();
+    $old = null;
+    settings_mutate(function (&$s) use (&$old) {
+        $old = is_array($s['companyProfile'] ?? null) ? ($s['companyProfile']['file'] ?? null) : null;
+        unset($s['companyProfile']);
+    });
+    if ($old && preg_match('/^company-profile-[a-f0-9]{16}\.pdf$/', $old)) @unlink(UPLOADS_DIR . '/' . $old);
+    log_activity('delete', 'settings', 'حذف ملف الشركة التعريفي');
+    send_json(['ok' => true]);
+}
+
+// الملف نفسه: يُعرض داخل المتصفح (inline) مع دعم التحميل الجزئي (Range) لتسريع العرض
+function serve_company_profile(bool $download = false): void {
+    $meta = company_profile_meta();
+    $path = company_profile_path($meta);
+    if (!$path) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'الملف التعريفي غير متاح حالياً.'; exit; }
+    $size = filesize($path);
+    $mtime = filemtime($path);
+    $etag = '"' . dechex($mtime) . '-' . dechex($size) . '"';
+    header('Content-Type: application/pdf');
+    header('X-Content-Type-Options: nosniff');
+    header('Content-Disposition: ' . ($download ? 'attachment' : 'inline') . '; filename="Alomran-Company-Profile.pdf"');
+    header('Accept-Ranges: bytes');
+    header('ETag: ' . $etag);
+    header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');
+    header('Cache-Control: public, max-age=0, must-revalidate');
+    if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) { http_response_code(304); exit; }
+    $start = 0; $end = $size - 1;
+    if (preg_match('/^bytes=(\d*)-(\d*)$/', (string)($_SERVER['HTTP_RANGE'] ?? ''), $m) && ($m[1] !== '' || $m[2] !== '')) {
+        if ($m[1] === '') { $start = max(0, $size - (int)$m[2]); }
+        else { $start = (int)$m[1]; if ($m[2] !== '') $end = min($end, (int)$m[2]); }
+        if ($start > $end || $start >= $size) { http_response_code(416); header("Content-Range: bytes */$size"); exit; }
+        http_response_code(206);
+        header("Content-Range: bytes $start-$end/$size");
+    }
+    $len = $end - $start + 1;
+    header('Content-Length: ' . $len);
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD') exit;
+    $fh = fopen($path, 'rb');
+    fseek($fh, $start);
+    $left = $len;
+    while ($left > 0 && !feof($fh)) { $chunk = fread($fh, min(1048576, $left)); echo $chunk; $left -= strlen($chunk); flush(); }
+    fclose($fh);
+    exit;
+}

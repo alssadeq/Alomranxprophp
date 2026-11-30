@@ -1174,3 +1174,20 @@ body[data-theme="dark"] .wg-cover-btn{ background:rgba(201,184,149,.12); color: 
 .modal-box.ew-box{ max-height:90vh; overflow:auto; }
 body[data-theme="dark"] .pc-fieldset{ background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.12); }
 body[data-theme="dark"] .pc-fieldset legend{ color: var(--sand); }
+
+/* بطاقة ملف الشركة التعريفي */
+.cp-current{ border:1px solid #ece7de; border-radius:14px; padding:14px; margin:6px 0 14px; background:#fcfbf8; display:flex; flex-direction:column; gap:12px; }
+.cp-current[hidden]{ display:none; }
+.cp-file{ display:flex; align-items:center; gap:12px; color:#b03a2e; }
+.cp-file strong{ display:block; color:var(--navy); font-size:15px; word-break:break-all; }
+.cp-file small{ display:block; color:#6b6e72; font-size:12.5px; margin-top:2px; }
+.cp-link-row{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.cp-link-row input{ flex:1; min-width:200px; }
+.cp-upload{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.cp-upload input[type=file]{ flex:1 1 100%; }
+.cp-upload .size-hint{ flex:1 1 100%; margin:0; }
+.cp-progress{ height:6px; border-radius:6px; background:#eee8dd; overflow:hidden; margin-top:12px; }
+.cp-progress[hidden]{ display:none; }
+.cp-progress i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--sand-strong), var(--sand)); transition:width .2s ease; }
+body[data-theme="dark"] .cp-current{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); }
+body[data-theme="dark"] .cp-file strong{ color:#eee; }

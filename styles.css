@@ -1708,3 +1708,9 @@ footer a:hover{ color:#75674f; }
   .service-card::before, .project-slides img, .project-cta svg, .btn, .btn-sand-sm, .why-item, .back-to-top{ transition:none !important; }
   .project-card:hover .project-slides img{ transform:none; }
 }
+
+/* زر «استعراض ملف الشركة» في رأس صفحة من نحن */
+.profile-cta{ margin-top:18px; }
+.profile-cta[hidden]{ display:none; }
+.profile-cta-btn{ box-shadow:0 10px 24px rgba(10,16,20,.25); }
+.profile-cta-btn svg{ flex-shrink:0; }

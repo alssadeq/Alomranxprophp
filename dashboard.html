@@ -547,6 +547,31 @@
       </div>
     </div>
     <div class="page-sub is-active" data-sub="identity">
+    <div class="card" id="companyProfileCard">
+      <h2>ملف الشركة التعريفي (البروفايل PDF)</h2>
+      <p class="form-note">ارفع ملف البروفايل بصيغة PDF، فيظهر في صفحة «من نحن» زر «استعراض ملف الشركة»، ويُفتح الملف داخل المتصفح على أي جهاز. أرسل الرابط للعملاء مباشرة.</p>
+      <div class="cp-current" id="cpCurrent" hidden>
+        <div class="cp-file">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          <div><strong id="cpName"></strong><small id="cpMeta"></small></div>
+        </div>
+        <div class="cp-link-row">
+          <input type="text" id="cpLink" readonly dir="ltr">
+          <button type="button" class="btn btn-dark btn-sm" id="cpCopy">نسخ الرابط</button>
+          <a class="btn btn-outline btn-sm" id="cpOpen" href="/profile" target="_blank" rel="noopener">معاينة</a>
+        </div>
+        <label class="perm-check"><input type="checkbox" id="cpVisible"> إظهار زر «استعراض ملف الشركة» في صفحة من نحن</label>
+      </div>
+      <div class="cp-upload">
+        <input type="file" id="cpFile" accept="application/pdf,.pdf">
+        <p class="size-hint">📄 ملف PDF حتى 60MB. رفع ملف جديد يستبدل القديم ويبقى الرابط نفسه.</p>
+        <button type="button" class="btn btn-sand btn-sm" id="cpUploadBtn">رفع الملف</button>
+        <button type="button" class="btn btn-sm img-del-btn" id="cpDeleteBtn" hidden>🗑 حذف الملف</button>
+      </div>
+      <div class="cp-progress" id="cpProgress" hidden><i></i></div>
+      <p class="form-note" id="cpMessage"></p>
+    </div>
+
     <div class="card">
       <h2>خلفية رأس الصفحة</h2>
       <div class="identity-row">

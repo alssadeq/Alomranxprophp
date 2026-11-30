@@ -1353,6 +1353,67 @@
       document.querySelectorAll(`.img-del-btn[data-preview="${elementId}"]`).forEach(b => { b.hidden = !src; });
     }
 
+    /* ---------- ملف الشركة التعريفي (PDF) ---------- */
+    function setupCompanyProfile() {
+      const card = document.getElementById('companyProfileCard');
+      if (!card || card.dataset.ready) return;
+      card.dataset.ready = '1';
+      const $ = (id) => document.getElementById(id);
+      const msg = $('cpMessage');
+      const link = location.origin + '/profile';
+      $('cpLink').value = link;
+      const fmt = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+      const show = (p) => {
+        const has = !!(p && p.file);
+        $('cpCurrent').hidden = !has;
+        $('cpDeleteBtn').hidden = !has;
+        $('cpUploadBtn').textContent = has ? 'استبدال الملف' : 'رفع الملف';
+        if (!has) return;
+        $('cpName').textContent = p.name || 'الملف التعريفي.pdf';
+        let d = '';
+        try { d = new Date(p.updatedAt).toLocaleDateString('ar-SA-u-ca-gregory', { dateStyle: 'medium' }); } catch (e) {}
+        $('cpMeta').textContent = [fmt(p.size || 0), d ? 'آخر تحديث ' + d : ''].filter(Boolean).join(' · ');
+        $('cpVisible').checked = p.visible !== false;
+        $('cpOpen').href = '/profile?v=' + encodeURIComponent(p.file);
+      };
+      const load = async () => { try { const s = await api('/api/settings'); show(s.companyProfile); } catch (e) {} };
+      $('cpCopy').addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(link); showToast('تم نسخ رابط الملف التعريفي'); }
+        catch (e) { $('cpLink').select(); document.execCommand('copy'); showToast('تم نسخ الرابط'); }
+      });
+      $('cpVisible').addEventListener('change', async (e) => {
+        try { await api('/api/settings/company-profile', { method: 'PATCH', body: JSON.stringify({ visible: e.target.checked }) }); showToast(e.target.checked ? 'سيظهر الزر في صفحة من نحن' : 'أُخفي الزر من صفحة من نحن'); }
+        catch (err) { msg.textContent = err.message; e.target.checked = !e.target.checked; }
+      });
+      $('cpUploadBtn').addEventListener('click', () => {
+        const f = $('cpFile').files[0];
+        if (!f) { msg.textContent = 'اختر ملف PDF أولاً.'; return; }
+        if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') { msg.textContent = 'يجب أن يكون الملف بصيغة PDF.'; return; }
+        if (f.size > 60 * 1048576) { msg.textContent = 'حجم الملف أكبر من 60MB.'; return; }
+        // رفع مع شريط تقدم (XMLHttpRequest لمعرفة نسبة الرفع)
+        const fd = new FormData(); fd.append('profile', f, f.name);
+        const xhr = new XMLHttpRequest();
+        const bar = $('cpProgress'), fill = bar.querySelector('i');
+        bar.hidden = false; fill.style.width = '0%'; $('cpUploadBtn').disabled = true; msg.textContent = 'جارِ رفع الملف…';
+        xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) { const p = Math.round(ev.loaded / ev.total * 100); fill.style.width = p + '%'; msg.textContent = 'جارِ رفع الملف… ' + p + '%'; } };
+        xhr.onload = () => {
+          $('cpUploadBtn').disabled = false; bar.hidden = true;
+          let r = {}; try { r = JSON.parse(xhr.responseText); } catch (e) {}
+          if (xhr.status >= 200 && xhr.status < 300) { msg.textContent = 'تم رفع الملف التعريفي. الرابط جاهز للإرسال.'; showToast('تم رفع الملف التعريفي'); $('cpFile').value = ''; show(r.companyProfile); }
+          else msg.textContent = 'تعذر الرفع: ' + (r.error || ('خطأ ' + xhr.status));
+        };
+        xhr.onerror = () => { $('cpUploadBtn').disabled = false; bar.hidden = true; msg.textContent = 'تعذر الاتصال بالخادم أثناء الرفع.'; };
+        xhr.open('POST', '/api/settings/company-profile');
+        xhr.send(fd);
+      });
+      $('cpDeleteBtn').addEventListener('click', async () => {
+        if (!confirm('حذف ملف الشركة التعريفي؟ سيتوقف الرابط عن العمل ويختفي الزر من صفحة من نحن.')) return;
+        try { await api('/api/settings/company-profile', { method: 'DELETE' }); show(null); msg.textContent = 'تم حذف الملف التعريفي.'; showToast('تم حذف الملف'); }
+        catch (err) { msg.textContent = err.message; }
+      });
+      load();
+    }
+
     // زر «حذف الصورة» بجانب كل زر رفع في الهوية والمظهر؛ يظهر فقط عند وجود صورة مرفوعة
     function setupImageDeleteButtons() {
       const items = [
@@ -3430,6 +3491,7 @@
         bindImageUpload({ input: conf.input, button: btn, preset: conf.preset, endpoint: conf.endpoint, msgBox: conf.msgBox, done: 'تم الرفع بنجاح، واستُبدلت الصورة السابقة.' });
       });
       setupImageDeleteButtons();
+      setupCompanyProfile();
     }
 
     // رفع صورة هوية (شعار، أيقونة، خلفية): يبدأ الرفع فور اختيار الملف، ويبقى الزر لإعادة المحاولة.

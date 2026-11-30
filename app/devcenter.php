@@ -367,6 +367,10 @@ function backup_collect_refs(array $jsonFiles): array {
         if (!is_file($path)) continue;
         $out[] = 'data/' . $f;
         $raw = str_replace('\\/', '/', (string)file_get_contents($path));
+        // ملف الشركة التعريفي (PDF) المحفوظ في data/uploads
+        if (preg_match_all('#company-profile-[a-f0-9]{16}\.pdf#', $raw, $pm)) {
+            foreach (array_unique($pm[0]) as $pdf) if (is_file(UPLOADS_DIR . '/' . $pdf)) $out[] = 'data/uploads/' . $pdf;
+        }
         if (preg_match_all('#/images/([A-Za-z0-9._\-/]+\.(?:jpe?g|png|webp|gif|svg|ico|avif))#i', $raw, $m)) {
             foreach (array_unique($m[1]) as $img) {
                 if (str_contains($img, '..')) continue;
@@ -387,7 +391,8 @@ function backup_part_values(array $s, string $part): array {
         case 'banners': return ['banners' => $s['banners'] ?? [], 'customBanners' => $s['customBanners'] ?? []];
         case 'identity':
             return ['logo' => $s['logo'] ?? '', 'favicon' => $s['favicon'] ?? '', 'bannerLogo' => $s['bannerLogo'] ?? null,
-                'projectLogo' => $s['projectLogo'] ?? null, 'shareImage' => $s['share']['image'] ?? ''];
+                'projectLogo' => $s['projectLogo'] ?? null, 'shareImage' => $s['share']['image'] ?? '',
+                'companyProfile' => $s['companyProfile'] ?? null];
         case 'pages':
             $ps = [];
             foreach (($s['pageSections'] ?? []) as $page => $secs) {
@@ -407,6 +412,9 @@ function backup_part_values(array $s, string $part): array {
 function backup_image_files(string $json): array {
     $out = [];
     $raw = str_replace('\\/', '/', $json);
+    if (preg_match_all('#company-profile-[a-f0-9]{16}\.pdf#', $raw, $pm)) {
+        foreach (array_unique($pm[0]) as $pdf) if (is_file(UPLOADS_DIR . '/' . $pdf)) $out[] = 'data/uploads/' . $pdf;
+    }
     if (preg_match_all('#/images/([A-Za-z0-9._\-/]+\.(?:jpe?g|png|webp|gif|svg|ico|avif))#i', $raw, $m)) {
         foreach (array_unique($m[1]) as $img) {
             if (str_contains($img, '..')) continue;
@@ -655,7 +663,8 @@ function backup_restore_zip(string $file, string $by, ?array $onlyData = null, s
             continue;
         } else continue;
         if ($onlyData !== null && !in_array($rel, $onlyData, true)
-            && !preg_match('#^uploads/[A-Za-z0-9._\-]+\.(?:jpe?g|png|webp|gif|svg|ico|avif)$#i', $rel)) continue;
+            && !preg_match('#^uploads/[A-Za-z0-9._\-]+\.(?:jpe?g|png|webp|gif|svg|ico|avif)$#i', $rel)
+            && !preg_match('#^uploads/company-profile-[a-f0-9]{16}\.pdf$#', $rel)) continue;
         $first = explode('/', $rel)[0];
         if ($rel === '' || in_array($first, RESTORE_SKIP, true) || str_starts_with(basename($rel), '.lock-') || str_contains($rel, '.tmp')) continue;
         $target = DATA_DIR . '/' . $rel;
@@ -872,7 +881,7 @@ function backup_restore_custom(ZipArchive $zip, array $names, string $dataPrefix
         $target = null;
         if (str_starts_with($n, $dataPrefix . 'uploads/')) {
             $f = substr($n, strlen($dataPrefix . 'uploads/'));
-            if (preg_match('#^[A-Za-z0-9._\-]+\.(?:jpe?g|png|webp|gif|svg|ico|avif)$#i', $f)) $target = UPLOADS_DIR . '/' . $f;
+            if (preg_match('#^[A-Za-z0-9._\-]+\.(?:jpe?g|png|webp|gif|svg|ico|avif)$#i', $f) || preg_match('#^company-profile-[a-f0-9]{16}\.pdf$#', $f)) $target = UPLOADS_DIR . '/' . $f;
         } elseif ($imgPrefix !== null && str_starts_with($n, $imgPrefix)) {
             $f = substr($n, strlen($imgPrefix));
             if (preg_match('#^[A-Za-z0-9._\-/]+\.(?:jpe?g|png|webp|gif|svg|ico|avif)$#i', $f) && !str_contains($f, '..')) $target = ROOT_DIR . '/images/' . $f;
@@ -907,7 +916,7 @@ function backup_apply_part(array &$cur, array $bk, string $part): void {
             if (array_key_exists('customBanners', $bk)) $cur['customBanners'] = $bk['customBanners'];
             break;
         case 'identity':
-            foreach (['logo', 'favicon', 'bannerLogo', 'projectLogo'] as $k) if (array_key_exists($k, $bk)) $cur[$k] = $bk[$k];
+            foreach (['logo', 'favicon', 'bannerLogo', 'projectLogo', 'companyProfile'] as $k) if (array_key_exists($k, $bk)) $cur[$k] = $bk[$k];
             if (isset($bk['share']) && is_array($bk['share'])) {
                 $sh = is_array($cur['share'] ?? null) ? $cur['share'] : [];
                 $sh['image'] = (string)($bk['share']['image'] ?? '');

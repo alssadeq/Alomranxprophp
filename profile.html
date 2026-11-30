@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الملف التعريفي | العمران الذهبية للمقاولات العامة</title>
+<meta name="description" content="الملف التعريفي لشركة العمران الذهبية للمقاولات العامة: نبذة عن الشركة، خدماتها، ومشاريعها المنفذة.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="الملف التعريفي | العمران الذهبية للمقاولات العامة">
+<meta property="og:description" content="تصفح الملف التعريفي للشركة مباشرة من المتصفح.">
+<meta property="og:image" content="/images/share-card.jpg">
+<meta name="theme-color" content="#1E2A32">
+<link rel="icon" type="image/png" href="/images/alomran-favicon.png">
+<link rel="stylesheet" href="/css/fonts.css">
+<style>
+  :root{
+    --navy:#1E2A32; --navy-2:#253541; --sand:#C9B895; --sand-strong:#b9a484;
+    --bg:#EDE9E2; --paper:#fff; --text:#1A1A1A; --muted:#5d6066;
+  }
+  *{ box-sizing:border-box; }
+  [hidden]{ display:none !important; }
+  html,body{ margin:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:"IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{ color:inherit; }
+  .pv-bar{
+    position:sticky; top:0; z-index:20;
+    background:rgba(30,42,50,.97); color:#fff;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    box-shadow:0 8px 24px rgba(10,16,20,.18);
+  }
+  .pv-bar-inner{
+    max-width:1100px; margin:0 auto; padding:10px 18px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .pv-brand{ display:flex; align-items:center; gap:12px; text-decoration:none; min-width:0; }
+  .pv-brand img{ height:38px; width:auto; display:block; }
+  .pv-title{ display:flex; flex-direction:column; min-width:0; }
+  .pv-title strong{ font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pv-title small{ font-size:12px; color:var(--sand); }
+  .pv-actions{ margin-inline-start:auto; display:flex; align-items:center; gap:8px; }
+  .pv-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    height:40px; padding:0 14px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.22); background:transparent; color:#fff;
+    font:inherit; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap;
+    transition:background-color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .pv-btn:hover{ background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.4); }
+  .pv-btn:active{ transform:scale(.97); }
+  .pv-btn.primary{ background:var(--sand); color:var(--navy); border-color:var(--sand); }
+  .pv-btn.primary:hover{ background:#d6c7a6; }
+  .pv-btn:focus-visible{ outline:2px solid var(--sand); outline-offset:3px; }
+  .pv-btn.icon{ width:40px; padding:0; }
+  .pv-zoom{ display:flex; align-items:center; gap:4px; }
+  .pv-zoom span{ min-width:46px; text-align:center; font-size:13px; color:#d6d1c9; font-variant-numeric:tabular-nums; }
+  .pv-page-ind{ font-size:13px; color:#d6d1c9; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .pv-progress{ height:3px; background:rgba(255,255,255,.08); }
+  .pv-progress i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--sand-strong), var(--sand)); transition:width .2s ease; }
+
+  .pv-main{ max-width:1100px; margin:0 auto; padding:22px 14px 60px; }
+  .pv-pages{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .pv-page{
+    position:relative; background:#fff; border-radius:6px; overflow:hidden;
+    box-shadow:0 10px 30px rgba(30,42,50,.14); width:100%;
+  }
+  .pv-page canvas{ display:block; width:100%; height:auto; }
+  .pv-page .pv-ph{
+    position:absolute; inset:0; display:grid; place-items:center;
+    background:linear-gradient(110deg, #f4f1ec 30%, #fbfaf8 50%, #f4f1ec 70%); background-size:200% 100%;
+    animation:pvShimmer 1.4s linear infinite; color:#b6ad9d; font-size:13px;
+  }
+  .pv-page.is-rendered .pv-ph{ display:none; }
+  .pv-page-num{
+    position:absolute; bottom:10px; inset-inline-end:10px; z-index:2;
+    background:rgba(30,42,50,.72); color:#fff; font-size:11.5px; padding:3px 9px; border-radius:999px;
+  }
+  @keyframes pvShimmer{ to{ background-position:-200% 0; } }
+
+  .pv-state{
+    max-width:560px; margin:60px auto; background:#fff; border-radius:20px; padding:36px 28px;
+    text-align:center; box-shadow:0 14px 40px rgba(30,42,50,.10);
+  }
+  .pv-state h1{ font-size:22px; margin:12px 0 8px; color:var(--navy); }
+  .pv-state p{ color:var(--muted); line-height:1.9; margin:0 0 20px; }
+  .pv-state .pv-btn{ color:var(--navy); border-color:#d8d0c3; }
+  .pv-state .pv-btn.primary{ color:var(--navy); }
+  .pv-spinner{
+    width:46px; height:46px; margin:0 auto; border-radius:50%;
+    border:4px solid #eee6d8; border-top-color:var(--sand-strong); animation:pvSpin .9s linear infinite;
+  }
+  @keyframes pvSpin{ to{ transform:rotate(360deg); } }
+
+  .pv-toast{
+    position:fixed; bottom:22px; left:50%; transform:translate(-50%, 20px); opacity:0;
+    background:var(--navy); color:#fff; padding:10px 18px; border-radius:999px; font-size:14px;
+    box-shadow:0 10px 30px rgba(10,16,20,.25); transition:opacity .25s ease, transform .25s ease; z-index:50; pointer-events:none;
+  }
+  .pv-toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+  @media (max-width: 760px){
+    .pv-bar-inner{ padding:8px 12px; gap:10px; }
+    .pv-brand img{ height:32px; }
+    .pv-title small, .pv-zoom, .pv-btn .pv-lbl{ display:none; }
+    .pv-btn{ height:38px; padding:0 12px; }
+    .pv-btn.icon, .pv-btn.compact{ width:38px; padding:0; }
+    .pv-main{ padding:12px 8px 40px; }
+    .pv-pages{ gap:10px; }
+    .pv-page{ border-radius:4px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .pv-page .pv-ph, .pv-spinner{ animation:none; }
+    .pv-btn, .pv-progress i, .pv-toast{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<header class="pv-bar">
+  <div class="pv-bar-inner">
+    <a class="pv-brand" href="/" aria-label="العمران الذهبية - الرئيسية">
+      <img src="/images/alomran-logo.png" alt="شعار العمران الذهبية">
+      <span class="pv-title"><strong>الملف التعريفي للشركة</strong><small>العمران الذهبية للمقاولات العامة</small></span>
+    </a>
+    <div class="pv-actions">
+      <span class="pv-page-ind" id="pvPageInd" aria-live="polite"></span>
+      <div class="pv-zoom" id="pvZoom" hidden>
+        <button type="button" class="pv-btn icon" id="pvZoomOut" aria-label="تصغير">−</button>
+        <span id="pvZoomVal">100%</span>
+        <button type="button" class="pv-btn icon" id="pvZoomIn" aria-label="تكبير">+</button>
+      </div>
+      <button type="button" class="pv-btn compact" id="pvShare" aria-label="مشاركة الرابط">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+        <span class="pv-lbl">مشاركة</span>
+      </button>
+      <a class="pv-btn primary compact" id="pvDownload" href="/profile.pdf?download=1" aria-label="تحميل الملف PDF">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        <span class="pv-lbl">تحميل PDF</span>
+      </a>
+    </div>
+  </div>
+  <div class="pv-progress" aria-hidden="true"><i id="pvProgress"></i></div>
+</header>
+
+<main class="pv-main">
+  <div class="pv-state" id="pvLoading">
+    <div class="pv-spinner" aria-hidden="true"></div>
+    <h1>جارِ فتح الملف التعريفي…</h1>
+    <p id="pvLoadingText">لحظات ويظهر الملف هنا مباشرة.</p>
+  </div>
+  <div class="pv-state" id="pvError" hidden>
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#b9a484" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+    <h1 id="pvErrorTitle">الملف التعريفي غير متاح حالياً</h1>
+    <p id="pvErrorText">يمكنك التواصل معنا وسنرسل لك نسخة من الملف مباشرة.</p>
+    <a class="pv-btn primary" href="/#contact">تواصل معنا</a>
+    <a class="pv-btn" href="/">الصفحة الرئيسية</a>
+  </div>
+  <div class="pv-pages" id="pvPages" aria-label="صفحات الملف التعريفي"></div>
+</main>
+
+<div class="pv-toast" id="pvToast" role="status"></div>
+
+<script src="/js/vendor/pdfjs/pdf.min.js"></script>
+<script>
+(function () {
+  var pagesEl = document.getElementById('pvPages');
+  var loadingEl = document.getElementById('pvLoading');
+  var errorEl = document.getElementById('pvError');
+  var progressEl = document.getElementById('pvProgress');
+  var pageInd = document.getElementById('pvPageInd');
+  var toastEl = document.getElementById('pvToast');
+  var zoomBox = document.getElementById('pvZoom');
+  var zoomVal = document.getElementById('pvZoomVal');
+  var zoom = 1, pdf = null, sizes = [], rendered = {}, renderTasks = {};
+  var MAX_DPR = 2;
+
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(toast.t); toast.t = setTimeout(function () { toastEl.classList.remove('show'); }, 2200);
+  }
+  function showError(title, text) {
+    loadingEl.hidden = true; errorEl.hidden = false;
+    if (title) document.getElementById('pvErrorTitle').textContent = title;
+    if (text) document.getElementById('pvErrorText').textContent = text;
+    document.getElementById('pvDownload').hidden = true;
+  }
+
+  // المشاركة: قائمة المشاركة في الجوال، أو نسخ الرابط على الكمبيوتر
+  document.getElementById('pvShare').addEventListener('click', function () {
+    var url = location.origin + '/profile';
+    if (navigator.share) {
+      navigator.share({ title: document.title, text: 'الملف التعريفي لشركة العمران الذهبية للمقاولات العامة', url: url }).catch(function () {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(function () { toast('تم نسخ رابط الملف التعريفي'); }, function () { prompt('انسخ الرابط:', url); });
+    } else { prompt('انسخ الرابط:', url); }
+  });
+
+  if (!window.pdfjsLib) { showError('تعذر تشغيل عارض الملفات', 'يمكنك تحميل الملف مباشرة من زر التحميل.'); document.getElementById('pvDownload').hidden = false; return; }
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/js/vendor/pdfjs/pdf.worker.min.js';
+
+  function pageWidth() { return Math.min(pagesEl.clientWidth || window.innerWidth, 1000) * zoom; }
+
+  function layout() {
+    var w = pageWidth();
+    Array.prototype.forEach.call(pagesEl.children, function (el, i) {
+      var s = sizes[i];
+      el.style.width = w + 'px';
+      el.style.maxWidth = zoom > 1 ? 'none' : '100%';
+      el.style.aspectRatio = s.w + ' / ' + s.h;
+    });
+    pagesEl.style.alignItems = zoom > 1 ? 'flex-start' : 'center';
+    pagesEl.style.overflowX = zoom > 1 ? 'auto' : '';
+  }
+
+  function render(i) {
+    if (rendered[i] || renderTasks[i]) return;
+    var holder = pagesEl.children[i];
+    renderTasks[i] = pdf.getPage(i + 1).then(function (page) {
+      var cssW = holder.clientWidth || pageWidth();
+      var base = page.getViewport({ scale: 1 });
+      var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      var vp = page.getViewport({ scale: (cssW / base.width) * dpr });
+      var canvas = holder.querySelector('canvas') || document.createElement('canvas');
+      canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+      canvas.setAttribute('aria-label', 'صفحة ' + (i + 1));
+      if (!canvas.parentNode) holder.insertBefore(canvas, holder.firstChild);
+      return page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise.then(function () {
+        holder.classList.add('is-rendered'); rendered[i] = true; renderTasks[i] = null;
+      });
+    }).catch(function () { renderTasks[i] = null; });
+  }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) render(+en.target.dataset.i); });
+  }, { rootMargin: '900px 0px' });
+
+  // رقم الصفحة الظاهرة حالياً
+  var visIO = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { if (en.isIntersecting) pageInd.textContent = 'صفحة ' + (+en.target.dataset.i + 1) + ' من ' + sizes.length; });
+  }, { rootMargin: '-45% 0px -50% 0px' });
+
+  function rerenderAll() {
+    rendered = {};
+    Array.prototype.forEach.call(pagesEl.children, function (el) { el.classList.remove('is-rendered'); });
+    layout();
+    Array.prototype.forEach.call(pagesEl.children, function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.bottom > -900 && r.top < window.innerHeight + 900) render(+el.dataset.i);
+    });
+  }
+
+  function setZoom(z) {
+    zoom = Math.max(1, Math.min(2.5, Math.round(z * 4) / 4));
+    zoomVal.textContent = Math.round(zoom * 100) + '%';
+    rerenderAll();
+  }
+  document.getElementById('pvZoomIn').addEventListener('click', function () { setZoom(zoom + .25); });
+  document.getElementById('pvZoomOut').addEventListener('click', function () { setZoom(zoom - .25); });
+
+  var lastW = window.innerWidth, rt = null;
+  window.addEventListener('resize', function () {
+    if (Math.abs(window.innerWidth - lastW) < 40) return;
+    lastW = window.innerWidth; clearTimeout(rt); rt = setTimeout(rerenderAll, 250);
+  });
+
+  var task = pdfjsLib.getDocument({
+    url: '/profile.pdf',
+    cMapUrl: '/js/vendor/pdfjs/cmaps/', cMapPacked: true,
+    standardFontDataUrl: '/js/vendor/pdfjs/standard_fonts/',
+    // رسم الحروف من الخط المضمّن في الملف نفسه (يحافظ على اتصال الحروف العربية كما صُمّمت)
+    disableFontFace: true,
+    useSystemFonts: false,
+    disableAutoFetch: false,
+  });
+  task.onProgress = function (p) {
+    if (p.total) {
+      var pct = Math.min(100, Math.round(p.loaded / p.total * 100));
+      progressEl.style.width = pct + '%';
+      document.getElementById('pvLoadingText').textContent = 'جارِ التحميل… ' + pct + '%';
+    }
+  };
+  task.promise.then(function (doc) {
+    pdf = doc;
+    var jobs = [];
+    for (var i = 1; i <= doc.numPages; i++) jobs.push(doc.getPage(i).then(function (pg) { var v = pg.getViewport({ scale: 1 }); return { w: v.width, h: v.height }; }));
+    return Promise.all(jobs);
+  }).then(function (s) {
+    sizes = s;
+    loadingEl.hidden = true;
+    progressEl.style.width = '100%';
+    setTimeout(function () { progressEl.parentNode.style.visibility = 'hidden'; }, 500);
+    var frag = document.createDocumentFragment();
+    sizes.forEach(function (_, i) {
+      var d = document.createElement('div');
+      d.className = 'pv-page'; d.dataset.i = i;
+      d.innerHTML = '<div class="pv-ph">صفحة ' + (i + 1) + '</div><span class="pv-page-num">' + (i + 1) + ' / ' + sizes.length + '</span>';
+      frag.appendChild(d);
+    });
+    pagesEl.appendChild(frag);
+    layout();
+    Array.prototype.forEach.call(pagesEl.children, function (el) { io.observe(el); visIO.observe(el); });
+    pageInd.textContent = 'صفحة 1 من ' + sizes.length;
+    if (window.matchMedia('(min-width: 761px)').matches) zoomBox.hidden = false;
+  }).catch(function (err) {
+    var missing = err && (err.name === 'MissingPDFException' || err.status === 404);
+    showError(missing ? null : 'تعذر عرض الملف', missing ? null : 'حدث خطأ أثناء فتح الملف. يمكنك تحميله مباشرة.');
+    if (!missing) document.getElementById('pvDownload').hidden = false;
+  });
+})();
+</script>
+</body>
+</html>
