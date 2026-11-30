@@ -1,0 +1,8 @@
+{
+  "repo": "addyosmani/agent-skills",
+  "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
+  "path": "skills/accessibility-engineering",
+  "content_sha256": "8ffdfe671cd7e64d17d88d4e951bcf7ac1c6478f2622d1c63081ee6dea53fbf3",
+  "verdict": "SAFE",
+  "installed_at": "2026-11-30T07:31:19"
+}

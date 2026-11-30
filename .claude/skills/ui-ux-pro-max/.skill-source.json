@@ -1,0 +1,8 @@
+{
+  "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
+  "commit": "8dcc92c1970fa40d204dcdcce42bda9862371501",
+  "path": ".claude/skills/ui-ux-pro-max",
+  "content_sha256": "a183fa8a4799add173ac5bc6524d8332623890911abb5bb00d5ac7a226837912",
+  "verdict": "WARN",
+  "installed_at": "2026-11-30T07:31:19"
+}
