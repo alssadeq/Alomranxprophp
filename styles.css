@@ -1558,3 +1558,153 @@ a.partner-card:hover{ transform:translateY(-4px); box-shadow:0 14px 30px rgba(24
 .has-bg-image.bg-text-dark:not(.page-hero) .hl{ background:rgba(22,31,38,.58); color:#fff; }
 .has-bg-image:not(.page-hero) p > .hl{ color:rgba(255,255,255,.92); }
 .has-bg-image:not(.page-hero) .eyebrow > .hl, .page-hero-text .eyebrow > .hl{ color:#e2d6bd; }
+
+/* =========================================================
+   تحسينات مراجعة التصميم (UI/UX)
+   ========================================================= */
+/* 1) وضوح النص: تغميق العنوان الصغير والرمادي الفاتح ليتجاوزا حد الوضوح 4.5:1 */
+:root{ --muted-2:#6b6e74; }
+.eyebrow{ color:#75674f; }
+
+/* 2) القائمة ظاهرة على الكمبيوتر (بدل إخفائها خلف زر ☰) */
+@media (min-width: 1100px){
+  .header-inner, body.lang-en .header-inner{ grid-template-columns:auto 1fr auto; }
+  .menu-toggle, body.lang-en .menu-toggle{ display:none; }
+  .brand{ grid-column:1; justify-self:start; }
+  .main-nav, .main-nav.open{
+    position:static; grid-column:2; grid-row:1; justify-self:center;
+    display:flex; flex-direction:row; align-items:center; gap:2px;
+    width:auto; min-width:0; max-width:none; padding:0;
+    background:none; border:0; box-shadow:none; border-radius:0;
+    opacity:1; visibility:visible; pointer-events:auto; transform:none; transition:none;
+  }
+  .main-nav a{ padding:9px 14px; border-radius:10px; font-size:15px; color:#d6d1c9; position:relative; }
+  .main-nav a .nav-icon{ display:none; }
+  .main-nav a.is-active{ background:none; color:#fff; }
+  .main-nav a.is-active::after{
+    top:auto; bottom:2px; transform:none; inset-inline:14px; width:auto; height:2px;
+  }
+}
+
+/* 3) واجهة واحدة أعلى الرئيسية عند وجود بانرات: تُخفى صورة الهيرو المكررة */
+.has-hero-banners .hero-visual{ display:none; }
+.has-hero-banners .hero{ padding-top:40px; padding-bottom:36px; }
+.has-hero-banners .hero-grid{ grid-template-columns:1fr; max-width:860px; text-align:center; }
+.has-hero-banners .hero-copy{ display:flex; flex-direction:column; align-items:center; }
+.has-hero-banners .hero-copy p{ max-width:680px; }
+.has-hero-banners .hero-ctas{ justify-content:center; }
+@media (max-width: 760px){
+  .has-hero-banners .hero{ padding-top:24px; padding-bottom:20px; }
+}
+
+/* 4) الإحصاءات على الجوال: مربعان × مربعان بدل عمود طويل */
+@media (max-width: 520px){
+  .stats-grid{ grid-template-columns:1fr 1fr; gap:14px 10px; }
+  .stats-band{ padding:34px 0; }
+}
+
+/* 5) زر المحادثة أصغر على الجوال، ومساحة أسفل الصفحة حتى لا يغطي حقوق النشر */
+@media (max-width: 520px){
+  .smart-chat-fab{ left:12px; bottom:12px; }
+  .smart-chat-fab button{ min-height:46px; padding:0 13px; }
+  body > footer{ padding-bottom:72px; }
+}
+
+/* 6) إخفاء «تابعنا على» عندما لا توجد أيقونات تواصل */
+.contact-socials-block:has(.socials:empty){ display:none; }
+.contact-socials-block:has(.socials:empty) + .c-divider{ display:none; }
+
+/* =========================================================
+   مظهر أكثر احترافية وتفاعلاً (الإصدار 2.8)
+   ========================================================= */
+/* شريط تقدم القراءة أعلى الصفحة */
+.scroll-progress{
+  position:fixed; top:0; left:0; right:0; height:3px; z-index:120;
+  background:linear-gradient(90deg, #b9a484, var(--sand), #e2d3b4);
+  transform:scaleX(0); transform-origin:right center; pointer-events:none;
+}
+[dir="ltr"] .scroll-progress{ transform-origin:left center; }
+/* ظل الرأس عند التمرير */
+.site-header{ transition:box-shadow .25s ease, background-color .25s ease; }
+.site-header.is-scrolled{ background:rgba(24,34,41,.96); box-shadow:0 10px 30px rgba(10,16,20,.22); }
+
+/* الأزرار: رفعة خفيفة وظل، ضغطة واضحة، وحلقة تركيز للوحة المفاتيح */
+.btn, .btn-sand-sm{ transition:transform .2s ease, box-shadow .2s ease, background-color .2s ease, border-color .2s ease, color .2s ease; }
+.btn-dark:hover{ background:#24323c; transform:translateY(-2px); box-shadow:0 10px 22px rgba(30,42,50,.22); }
+.btn-sand:hover, .btn-sand-sm:hover{ transform:translateY(-2px); box-shadow:0 10px 22px rgba(185,164,132,.38); }
+.btn-outline:hover{ transform:translateY(-2px); }
+.btn:active, .btn-sand-sm:active{ transform:translateY(0) scale(.98); box-shadow:none; }
+.btn:focus-visible, .btn-sand-sm:focus-visible, .pill:focus-visible, .main-nav a:focus-visible, .back-to-top:focus-visible{
+  outline:2px solid var(--sand); outline-offset:3px;
+}
+
+/* بطاقات الخدمات: خط ذهبي يمتد أعلى البطاقة، وأيقونة تتحول للكحلي */
+.service-card{ position:relative; overflow:hidden; }
+.service-card::before{
+  content:""; position:absolute; top:0; inset-inline-start:0; height:3px; width:0;
+  background:linear-gradient(90deg, var(--sand), #b9a484); transition:width .35s ease;
+}
+.service-card:hover::before{ width:100%; }
+.svc-icon, .why-icon{ transition:background-color .25s ease, color .25s ease, transform .25s ease; }
+.service-card:hover .svc-icon, .why-item:hover .why-icon{ background:var(--navy); color:var(--sand); transform:scale(1.06); }
+.service-card:hover{ border-color:#d8ccb8; }
+
+/* لماذا العمران */
+.why-item{ transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.why-item:hover{ border-color:#d8ccb8; box-shadow:0 12px 28px rgba(26,26,26,.07); transform:translateY(-2px); }
+
+/* بطاقات المشاريع: تكبير هادئ للصورة ورابط «عرض المشروع» */
+.project-card{ cursor:pointer; transition:transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.project-card:hover{ border-color:#d8ccb8; }
+.project-slides img{ transition:transform .6s cubic-bezier(.22,.61,.36,1); }
+.project-card:hover .project-slides img{ transform:scale(1.045); }
+.project-card h3{ transition:color .2s ease; }
+.project-card:hover h3{ color:#5e4f36; }
+.project-cta{
+  display:inline-flex; align-items:center; gap:6px; margin-top:12px;
+  font-size:13.5px; font-weight:700; color:#75674f;
+}
+.project-cta svg{ transition:transform .25s ease; }
+.project-card:hover .project-cta svg{ transform:translateX(-4px); }
+[dir="ltr"] .project-cta svg{ transform:scaleX(-1); }
+[dir="ltr"] .project-card:hover .project-cta svg{ transform:scaleX(-1) translateX(-4px); }
+
+/* خطوات المنهجية: الرقم يتحول للذهبي عند المرور */
+.process-num{ transition:background-color .25s ease, color .25s ease; }
+.process-step:hover .process-num{ background:var(--sand); color:var(--navy); }
+
+/* الإحصاءات: فواصل خفيفة بين الأرقام على الكمبيوتر */
+@media (min-width: 761px){
+  .stat-item + .stat-item{ border-inline-start:1px solid rgba(201,184,149,.18); border-radius:0; }
+}
+.stat-num{ font-variant-numeric:tabular-nums; }
+
+/* شريط الدعوة: نقش هندسي خفيف بلون الهوية */
+.cta-band{
+  background:
+    repeating-linear-gradient(135deg, rgba(255,255,255,.07) 0 2px, transparent 2px 26px),
+    linear-gradient(180deg, #e5d8c4, #d7c5ab);
+}
+
+/* روابط الفوتر */
+footer a{ transition:color .2s ease; }
+footer a:hover{ color:#75674f; }
+
+/* زر العودة للأعلى (في الجهة المقابلة لزر المحادثة) */
+.back-to-top{
+  position:fixed; right:22px; bottom:22px; z-index:200;
+  width:46px; height:46px; border-radius:50%; border:0; cursor:pointer;
+  display:grid; place-items:center; background:var(--sand); color:var(--navy);
+  box-shadow:0 10px 24px rgba(30,42,50,.22);
+  opacity:0; visibility:hidden; transform:translateY(10px);
+  transition:opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+}
+.back-to-top.is-visible{ opacity:1; visibility:visible; transform:none; transition:opacity .25s ease, transform .25s ease, visibility 0s; }
+.back-to-top:hover{ background:#d6c7a6; }
+@media (max-width: 520px){ .back-to-top{ right:12px; bottom:12px; width:42px; height:42px; } }
+
+@media (prefers-reduced-motion: reduce){
+  .scroll-progress{ display:none; }
+  .service-card::before, .project-slides img, .project-cta svg, .btn, .btn-sand-sm, .why-item, .back-to-top{ transition:none !important; }
+  .project-card:hover .project-slides img{ transform:none; }
+}

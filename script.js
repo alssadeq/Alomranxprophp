@@ -471,7 +471,8 @@ function buildProjectCard(work, logoSrc) {
   const title = pick(work.title);
   const city = pick(work.city);
   const meta = pick(work.meta);
-  const area = pick(work.area);
+  // توحيد كتابة المساحة: 54000 → 54,000
+  const area = String(pick(work.area) || '').replace(/\d{4,}/g, (n) => Number(n).toLocaleString('en-US'));
   const description = pick(work.description);
 
   const images = (work.images && work.images.length) ? work.images : [];
@@ -494,6 +495,7 @@ function buildProjectCard(work, logoSrc) {
       <h3>${escapeHtml(title)}</h3>
       <div class="project-meta">${escapeHtml(city)}${meta ? ' <span class="meta-dot"></span> ' + escapeHtml(meta) : ''}</div>
       ${area ? `<div class="project-foot"><span>${STATIC_TEXT.areaLabel[getLang()]}</span><strong>${escapeHtml(area)}</strong></div>` : ''}
+      <span class="project-cta">${getLang() === 'en' ? 'View project' : 'عرض المشروع'}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span>
     </div>
   `;
 
@@ -695,6 +697,8 @@ function setupBanners(banners, bannerLogo, bannerTextVisible) {
   if (!wrap) return;
   const usable = (banners || []).filter(b => b && b.image);
   if (!usable.length) return; // يبقى الشكل الافتراضي كما هو إن لم تُرفع بانرات بعد
+  // مع وجود بانرات: واجهة واحدة فقط أعلى الصفحة (تُخفى صورة الهيرو المكررة ويظهر العنوان وزر الطلب مباشرة)
+  document.body.classList.add('has-hero-banners');
 
   const showLogo = !!(bannerLogo && bannerLogo.visible && bannerLogo.image);
   const showText = bannerTextVisible !== false;
@@ -770,6 +774,11 @@ async function renderAllWorks(projectLogo) {
 
   const pills = document.querySelectorAll('.pill');
   const cards = () => document.querySelectorAll('#projectsGrid .project-card');
+  // زر التصفية الذي لا مشاريع فيه يُخفى حتى لا تظهر صفحة فارغة
+  pills.forEach(p => {
+    const f = p.dataset.filter;
+    if (f && f !== 'all') p.hidden = !works.some(w => w.category === f);
+  });
   pills.forEach(p => {
     p.addEventListener('click', () => {
       pills.forEach(x => x.classList.remove('is-active'));
@@ -792,6 +801,8 @@ function applyStats(stats) {
     const key = el.dataset.stat;
     if (stats[key] !== undefined && stats[key] !== '') {
       el.textContent = stats[key];
+      // إن كان العد التصاعدي مُجهّزاً، يُحدَّث رقمه النهائي بالقيمة الصحيحة من الإعدادات
+      if (el.dataset.final) el.dataset.final = String(stats[key]);
     }
   });
 }
@@ -1487,4 +1498,59 @@ function applyTextHighlight() {
   schedule();
   const main = document.querySelector('main');
   if (main) new MutationObserver(schedule).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+})();
+
+/* ---------------- تفاعلات الواجهة (الإصدار 2.8) ----------------
+   شريط تقدم القراءة، ظل الرأس عند التمرير، زر العودة للأعلى، والعد التصاعدي للإحصاءات.
+   كلها تحترم إعداد "تقليل الحركة" في جهاز الزائر. */
+(function setupInteractions() {
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const header = document.querySelector('.site-header');
+  const bar = document.createElement('div');
+  bar.className = 'scroll-progress'; bar.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(bar);
+  const top = document.createElement('button');
+  top.type = 'button'; top.className = 'back-to-top';
+  top.setAttribute('aria-label', document.documentElement.lang === 'en' ? 'Back to top' : 'العودة للأعلى');
+  top.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
+  top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  document.body.appendChild(top);
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
+    if (header) header.classList.toggle('is-scrolled', y > 8);
+    top.classList.toggle('is-visible', y > 700);
+  };
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+
+  // العد التصاعدي للأرقام عند ظهور شريط الإحصاءات (يحافظ على الرموز مثل + و %)
+  const nums = document.querySelectorAll('.stat-num');
+  if (!nums.length || reduce || !('IntersectionObserver' in window)) return;
+  const run = (el) => {
+    const txt = el.dataset.final || el.textContent.trim();
+    const m = txt.match(/^(\D*)([\d,]+)(\D*)$/);
+    if (!m) return;
+    const target = parseInt(m[2].replace(/,/g, ''), 10);
+    if (!target) return;
+    const t0 = performance.now(), dur = 1300;
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = m[1] + Math.round(target * e).toLocaleString('en-US') + m[3];
+      if (k < 1) requestAnimationFrame(step); else el.textContent = txt;
+    };
+    requestAnimationFrame(step);
+  };
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); run(en.target); } });
+  }, { threshold: 0.6 });
+  // ننتظر قليلاً حتى تُطبَّق الأرقام القادمة من الإعدادات
+  setTimeout(() => nums.forEach((n) => {
+    // الأرقام التي لم تصل للشاشة بعد تبدأ من الصفر حتى لا يظهر الرقم النهائي ثم يرجع
+    const m = n.textContent.trim().match(/^(\D*)([\d,]+)(\D*)$/);
+    if (m && n.getBoundingClientRect().top > window.innerHeight) { n.dataset.final = n.textContent.trim(); n.textContent = m[1] + '0' + m[3]; }
+    io.observe(n);
+  }), 600);
 })();
