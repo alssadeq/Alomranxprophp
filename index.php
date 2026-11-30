@@ -255,5 +255,6 @@ if (preg_match('#^/review/([^/]{1,100})$#', $path, $m)) page_review($m[1]);
 if (preg_match('#^/brief/([A-Za-z0-9_]{1,60})$#', $path, $m)) page_brief_report($m[1]);
 if (preg_match('#^/brief/([A-Za-z0-9_]{1,60})/files/([A-Za-z0-9]{1,60})$#', $path, $m)) page_brief_file($m[1], $m[2]);
 if (preg_match('#^/images/(.+)$#', $path, $m)) serve_upload($m[1]);
+if (preg_match('#^/thumb/(\d{3,4})/([A-Za-z0-9._-]+)$#', $path, $m)) serve_thumb((int)$m[1], $m[2]);
 
 not_found();

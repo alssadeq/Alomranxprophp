@@ -63,6 +63,7 @@ const STATIC_TEXT = {
   filterIndustrial: { ar: 'صناعي', en: 'Industrial' },
   filterWarehouse: { ar: 'مستودعات تجارية', en: 'Warehouses' },
   profileBtn: { ar: 'استعراض ملف الشركة', en: 'View company profile' },
+  showMap: { ar: 'اضغط لعرض الخريطة', en: 'Tap to show the map' },
   areaLabel: { ar: 'المساحة', en: 'Area' },
 
   contactEyebrow: { ar: 'تواصل معنا', en: 'Contact Us' },
@@ -408,7 +409,18 @@ function initGallery(gallery) {
     slides.style.transform = `translateX(${index * 100}%)`;
     dots.forEach((d, i) => d.classList.toggle('is-active', i === index));
   }
-  function goTo(i) { index = Math.max(0, Math.min(imgs.length - 1, i)); update(); }
+  // تحميل صورة المعرض عند الحاجة فقط (الحالية والتالية)
+  function load(k) {
+    const im = imgs[k];
+    if (!im || !im.dataset.src) return;
+    if (im.dataset.srcset) im.srcset = im.dataset.srcset;
+    im.src = im.dataset.src;
+    delete im.dataset.src; delete im.dataset.srcset;
+  }
+  function goTo(i) { index = Math.max(0, Math.min(imgs.length - 1, i)); load(index); load(index + 1); update(); }
+  // عند مرور المؤشر أو اللمس تُجهَّز الصورة الثانية مسبقاً ليكون التنقل فورياً
+  gallery.addEventListener('pointerenter', () => load(1), { once: true });
+  gallery.addEventListener('touchstart', () => load(1), { once: true, passive: true });
   function next() { goTo((index + 1) % imgs.length); }
   function prev() { goTo((index - 1 + imgs.length) % imgs.length); }
 
@@ -478,9 +490,15 @@ function buildProjectCard(work, logoSrc) {
   const description = pick(work.description);
 
   const images = (work.images && work.images.length) ? work.images : [];
-  const slidesHtml = images.map((src, i) =>
-    `<img src="${escapeAttr(safeUrl(src, ""))}" alt="${escapeHtml(title)} - ${i + 1}" loading="lazy">`
-  ).join('');
+  // الصورة الأولى فقط تُحمَّل (نسخة مصغّرة بحجم البطاقة)، وبقية صور المعرض تُحمَّل عند التنقل إليها
+  const slidesHtml = images.map((src, i) => {
+    const u = safeUrl(src, '');
+    const set = thumbSrcset(u, [480, 800]);
+    const attrs = i === 0
+      ? `src="${escapeAttr(thumbUrl(u, 800))}"${set ? ` srcset="${escapeAttr(set)}" sizes="(max-width: 520px) 92vw, 380px"` : ''} loading="lazy" decoding="async"`
+      : `data-src="${escapeAttr(thumbUrl(u, 800))}"${set ? ` data-srcset="${escapeAttr(set)}" sizes="(max-width: 520px) 92vw, 380px"` : ''} decoding="async"`;
+    return `<img ${attrs} alt="${escapeHtml(title)} - ${i + 1}">`;
+  }).join('');
 
   article.innerHTML = `
     <div class="project-thumb" data-gallery>
@@ -706,7 +724,7 @@ function setupBanners(banners, bannerLogo, bannerTextVisible) {
   const showText = bannerTextVisible !== false;
 
   wrap.innerHTML = usable.map((b, i) => `
-    <div class="hero-banner-slide ${i === 0 ? 'is-active' : ''}" style="background-image:url('${escapeAttr(safeUrl(b.image, ""))}')">
+    <div class="hero-banner-slide ${i === 0 ? 'is-active' : ''}" style="background-image:url('${escapeAttr(bannerSrc(safeUrl(b.image, "")))}')">
       <div class="hero-banner-overlay"></div>
       <div class="hero-banner-content">
         ${showLogo ? `<div class="hero-banner-logo"><img src="${escapeAttr(safeUrl(bannerLogo.image, ""))}" alt="شعار العمران"></div>` : '<div></div>'}
@@ -922,11 +940,12 @@ function escapeHtmlText(v) { return escapeAttr(v).replace(/\n/g, '<br>'); }
 function markTextOnImage(root, on) {
   root.classList.toggle('has-bg-image', on);
   root.classList.remove('bg-text-light', 'bg-text-dark');
-  if (!on) return;
+  if (!on) { if (window.__scheduleTextHighlight) window.__scheduleTextHighlight(); return; }
   const sample = root.querySelector('h1, h2, h3') || root;
   const m = getComputedStyle(sample).color.match(/\d+(\.\d+)?/g) || [0, 0, 0];
   const lum = (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) / 255;
   root.classList.add(lum > 0.6 ? 'bg-text-light' : 'bg-text-dark');
+  if (window.__scheduleTextHighlight) window.__scheduleTextHighlight();
 }
 
 function applySectionSettings(pageSections, customBanners) {
@@ -1103,7 +1122,7 @@ function applyDocs(sectionId, gridId, list, opts = {}) {
     return `
     <article class="doc-card" ${type ? `data-type="${type}"` : ''}>
       ${type ? `<span class="doc-badge is-${type}">${TYPE[type]}</span>` : ''}
-      ${img ? `<button type="button" class="doc-thumb" data-doc-img="${escapeAttr(img)}" data-doc-gallery="${escapeAttr(JSON.stringify(gallery))}" data-doc-title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}"><img src="${escapeAttr(img)}" alt="${escapeAttr(title)}" loading="lazy">${gallery.length > 1 ? `<span class="doc-count">🖼 ${gallery.length}</span>` : ''}</button>`
+      ${img ? `<button type="button" class="doc-thumb" data-doc-img="${escapeAttr(img)}" data-doc-gallery="${escapeAttr(JSON.stringify(gallery))}" data-doc-title="${escapeAttr(title)}" aria-label="${escapeAttr(title)}"><img src="${escapeAttr(thumbUrl(img, 480))}" alt="${escapeAttr(title)}" loading="lazy" decoding="async">${gallery.length > 1 ? `<span class="doc-count">🖼 ${gallery.length}</span>` : ''}</button>`
             : `<div class="doc-thumb doc-thumb-empty" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><circle cx="12" cy="14" r="2.5"/><path d="M10.5 16.2 9.5 20l2.5-1.2 2.5 1.2-1-3.8"/></svg></div>`}
       <div class="doc-body">
         <h3>${escapeHtml(title)}</h3>
@@ -1136,7 +1155,7 @@ function applyPartners(list) {
   section.hidden = !items.length;
   grid.innerHTML = items.map(it => {
     const name = pick(it.title), img = safeUrl(it.image, '');
-    const inner = `<span class="partner-logo">${img ? `<img src="${escapeAttr(img)}" alt="${escapeAttr(name)}" loading="lazy">` : `<b>${escapeHtml(String(name).trim().charAt(0))}</b>`}</span><span class="partner-name">${escapeHtml(name)}</span>`;
+    const inner = `<span class="partner-logo">${img ? `<img src="${escapeAttr(thumbUrl(img, 480))}" alt="${escapeAttr(name)}" loading="lazy" decoding="async">` : `<b>${escapeHtml(String(name).trim().charAt(0))}</b>`}</span><span class="partner-name">${escapeHtml(name)}</span>`;
     return isSafeLink(it.link) ? `<a class="partner-card" ${linkAttrs(it.link)}>${inner}</a>` : `<div class="partner-card">${inner}</div>`;
   }).join('');
 }
@@ -1500,7 +1519,8 @@ function applyTextHighlight() {
   const schedule = () => { if (!queued) { queued = true; requestAnimationFrame(run); } };
   schedule();
   const main = document.querySelector('main');
-  if (main) new MutationObserver(schedule).observe(main, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  if (main) new MutationObserver(schedule).observe(main, { childList: true, subtree: true });
+  window.__scheduleTextHighlight = schedule;
 })();
 
 /* ---------------- تفاعلات الواجهة (الإصدار 2.8) ----------------
@@ -1525,6 +1545,8 @@ function applyTextHighlight() {
     bar.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
     if (header) header.classList.toggle('is-scrolled', y > 8);
     top.classList.toggle('is-visible', y > 700);
+    // الجوال: زر المحادثة يظهر بعد نزول بسيط حتى لا يغطي زرّي الواجهة في أول شاشة
+    document.body.classList.toggle('show-chat-fab', y > 260);
   };
   window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
   onScroll();
@@ -1564,3 +1586,24 @@ function applyCompanyProfile(p) {
   if (!el) return;
   el.hidden = !(p && p.file && p.visible !== false && p.enabled !== false);
 }
+
+/* ---------------- الصور المصغّرة (تسريع التحميل) ----------------
+   الصور المرفوعة (/images/xxx.webp) تُطلب بحجم مناسب للمكان عبر /thumb/{العرض}/xxx.webp */
+function thumbName(src) { const m = /^\/images\/([A-Za-z0-9._-]+\.(?:jpe?g|png|webp))$/i.exec(src || ''); return m ? m[1] : null; }
+function thumbUrl(src, w) { const n = thumbName(src); return n ? `/thumb/${w}/${n}` : src; }
+function thumbSrcset(src, widths) { return thumbName(src) ? widths.map(w => `${thumbUrl(src, w)} ${w}w`).join(', ') : ''; }
+// البانر بعرض الشاشة: على الجوال والتابلت تكفي نسخة 1200 بكسل بدل الأصل
+function bannerSrc(src) { return (window.innerWidth * (window.devicePixelRatio || 1)) <= 1300 ? thumbUrl(src, 1200) : src; }
+
+/* الخريطة المصغّرة: لا تُحمَّل (حوالي 1MB من السكربتات) إلا عند ضغط الزائر عليها */
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('.mini-map-load');
+  if (!btn) return;
+  const f = document.createElement('iframe');
+  f.src = btn.dataset.mapSrc;
+  f.title = 'خريطة موقع العمران الذهبية - جدة';
+  f.loading = 'lazy';
+  f.referrerPolicy = 'no-referrer-when-downgrade';
+  f.style.cssText = 'width:100%;height:180px;border:0;display:block;';
+  btn.replaceWith(f);
+});

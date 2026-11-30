@@ -109,6 +109,9 @@ function remove_replaced_images(array $urls, string $usedText): void {
         if (!preg_match('#^/images/([^/?\#]+)$#', $url, $m) || !preg_match(UPLOAD_NAME_RE, $m[1]) || str_contains($usedText, $url)) continue;
         @unlink(UPLOADS_DIR . '/' . $m[1]);
         @unlink(ROOT_DIR . '/images/' . $m[1]);
+        // الصور المصغّرة المشتقة منها
+        $base = preg_replace('/\.[a-z]+$/i', '', $m[1]);
+        foreach ([480, 800, 1200] as $tw) @unlink(DATA_DIR . '/thumbs/' . $tw . '-' . $base . '.webp');
     }
 }
 function drop_replaced_images(array $urls): void {

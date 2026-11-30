@@ -65,7 +65,7 @@
 
       <div class="hero-visual reveal in">
         <div class="hero-img-wrap">
-          <img id="heroImage" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="فيلا سكنية حديثة بتنفيذ العمران" loading="eager" onerror="this.onerror=null;this.src='https://placehold.co/800x980/C9B895/1E2A32?text=Alomran+Villa'">
+          <img id="heroImage" loading="lazy" decoding="async" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1400&auto=format&fit=crop" alt="فيلا سكنية حديثة بتنفيذ العمران" loading="eager" onerror="this.onerror=null;this.src='https://placehold.co/800x980/C9B895/1E2A32?text=Alomran+Villa'">
         </div>
       </div>
     </div>
@@ -330,7 +330,10 @@
             النقر على الخريطة يفتح نفس الموقع في تطبيق خرائط جوجل.
           -->
           <div class="mini-map">
-            <iframe src="https://www.openstreetmap.org/export/embed.html?bbox=39.1648524%2C21.5053343%2C39.1768524%2C21.5133343&layer=mapnik&marker=21.5093343%2C39.1708524" style="width:100%; height:180px; border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="خريطة موقع العمران الذهبية - جدة" tabindex="-1"></iframe>
+            <button type="button" class="mini-map-load" data-map-src="https://www.openstreetmap.org/export/embed.html?bbox=39.1648524%2C21.5053343%2C39.1768524%2C21.5133343&layer=mapnik&marker=21.5093343%2C39.1708524" aria-label="عرض الخريطة">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span data-i18n="showMap">اضغط لعرض الخريطة</span>
+            </button>
             <a class="mini-map-link" href="https://www.google.com/maps/place/JBRC3902,+3902+%D9%81%D9%8A%D8%B6+%D8%A7%D9%84%D8%B3%D9%85%D8%A7%D8%A1,+6342,+%D8%A7%D9%84%D8%B1%D9%88%D9%8A%D8%B3,+%D8%AC%D8%AF%D8%A9+23213/@21.5093343,39.1708524,17z" target="_blank" rel="noopener" aria-label="افتح موقع الشركة في خرائط جوجل">
               <span class="mini-map-badge">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>

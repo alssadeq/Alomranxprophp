@@ -109,3 +109,61 @@ function serve_upload(string $rel): void {
     readfile($file);
     exit;
 }
+
+/* ---------- صور مصغّرة للبطاقات (تسريع الموقع) ----------
+   /thumb/{480|800|1200}/{file}: نسخة مصغّرة WebP من صورة مرفوعة، تُنشأ مرة واحدة وتُحفظ في data/thumbs.
+   إن تعذر التصغير (لا يوجد GD مثلاً) تُرسل الصورة الأصلية، فلا ينكسر شيء. */
+const THUMB_WIDTHS = [480, 800, 1200];
+
+function serve_thumb(int $w, string $name): void {
+    if (!in_array($w, THUMB_WIDTHS, true) || !preg_match('/^[A-Za-z0-9._-]+\.(jpe?g|png|webp)$/i', $name) || str_contains($name, '..')) not_found();
+    $src = is_file(UPLOADS_DIR . '/' . $name) ? UPLOADS_DIR . '/' . $name : (is_file(ROOT_DIR . '/images/' . $name) ? ROOT_DIR . '/images/' . $name : null);
+    if (!$src) not_found();
+    $dir = DATA_DIR . '/thumbs';
+    $out = $dir . '/' . $w . '-' . preg_replace('/\.[a-z]+$/i', '', $name) . '.webp';
+    if (!is_file($out) || filemtime($out) < filemtime($src)) {
+        if (!thumb_make($src, $out, $w)) send_thumb_file($src);   // الأصل عند التعذر
+    }
+    send_thumb_file(is_file($out) ? $out : $src);
+}
+
+function thumb_make(string $src, string $out, int $w): bool {
+    if (!function_exists('imagecreatetruecolor') || !function_exists('imagewebp')) return false;
+    $info = @getimagesize($src);
+    if (!$info || $info[0] < 1) return false;
+    if ($info[0] <= $w) return false;                      // الصورة أصغر من المطلوب: تُرسل كما هي
+    if ($info[0] * $info[1] > 40000000) return false;      // صور ضخمة جداً: تجنب استهلاك الذاكرة
+    @ini_set('memory_limit', '256M');
+    $im = match ($info[2]) {
+        IMAGETYPE_JPEG => @imagecreatefromjpeg($src),
+        IMAGETYPE_PNG => @imagecreatefrompng($src),
+        IMAGETYPE_WEBP => function_exists('imagecreatefromwebp') ? @imagecreatefromwebp($src) : false,
+        default => false,
+    };
+    if (!$im) return false;
+    $h = (int)round($info[1] * $w / $info[0]);
+    $dst = imagecreatetruecolor($w, $h);
+    imagealphablending($dst, false); imagesavealpha($dst, true);
+    imagecopyresampled($dst, $im, 0, 0, 0, 0, $w, $h, $info[0], $info[1]);
+    if (!is_dir(dirname($out))) @mkdir(dirname($out), 0755, true);
+    $tmp = $out . '.' . bin2hex(random_bytes(3)) . '.tmp';
+    $ok = @imagewebp($dst, $tmp, 80) && @rename($tmp, $out);
+    if (!$ok) @unlink($tmp);
+    imagedestroy($im); imagedestroy($dst);
+    return $ok;
+}
+
+function send_thumb_file(string $file): void {
+    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    $type = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][$ext] ?? 'application/octet-stream';
+    $mtime = filemtime($file);
+    $etag = '"t' . dechex($mtime) . '-' . dechex(filesize($file)) . '"';
+    header('Content-Type: ' . $type);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: public, max-age=2592000');
+    header('ETag: ' . $etag);
+    if (trim((string)($_SERVER['HTTP_IF_NONE_MATCH'] ?? '')) === $etag) { http_response_code(304); exit; }
+    header('Content-Length: ' . filesize($file));
+    readfile($file);
+    exit;
+}

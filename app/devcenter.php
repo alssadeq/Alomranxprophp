@@ -346,7 +346,7 @@ function backups_ensure(): void {
     if (!is_file(BACKUPS_DIR . '/.htaccess')) @file_put_contents(BACKUPS_DIR . '/.htaccess', "Require all denied\nDeny from all\n");
 }
 function backup_excluded(string $type, string $rel): bool {
-    if (in_array($rel, ['data/php-sessions', 'data/password_resets.json', 'data/dev_sessions.json', 'data/ratelimit.json'], true) || str_ends_with($rel, '.tmp') || str_ends_with($rel, '.log') || str_contains($rel, '.tmp')) return true;
+    if (in_array($rel, ['data/php-sessions', 'data/password_resets.json', 'data/dev_sessions.json', 'data/ratelimit.json', 'data/thumbs'], true) || str_ends_with($rel, '.tmp') || str_ends_with($rel, '.log') || str_contains($rel, '.tmp')) return true;
     if (str_starts_with(basename($rel), '.lock-')) return true;
     if ($type === 'data' && $rel === 'data/uploads') return true;
     return $type === 'site' && in_array($rel, ['backups', '.git', 'data/php-sessions'], true);

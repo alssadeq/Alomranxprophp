@@ -67,7 +67,7 @@
   const images = work.images && work.images.length ? work.images : [];
   if (images.length) {
     galleryEl.innerHTML = images.map((src, i) => `
-      <img src="${escapeAttr(safeUrl(src, ""))}" alt="${escapeHtml(title)} - ${i + 1}" class="project-detail-image" loading="${i === 0 ? 'eager' : 'lazy'}">
+      <img src="${escapeAttr(thumbUrl(safeUrl(src, ""), 1200))}"${thumbSrcset(safeUrl(src, ""), [800, 1200]) ? ` srcset="${escapeAttr(thumbSrcset(safeUrl(src, ""), [800, 1200]) + ', ' + safeUrl(src, "") + ' 1920w')}" sizes="(max-width: 900px) 100vw, 900px"` : ''} alt="${escapeHtml(title)} - ${i + 1}" class="project-detail-image" loading="${i === 0 ? 'eager' : 'lazy'}" decoding="async">
     `).join('');
   } else {
     galleryEl.innerHTML = '<p class="muted" style="text-align:center;">لا توجد صور مرفوعة لهذا المشروع بعد.</p>';
@@ -152,7 +152,7 @@ function renderProjectCard(work, settings, categoryLabel) {
         ${titleOther ? `<p class="pd-title-sub" dir="auto">${e(titleOther)}</p>` : ''}
         <span class="pd-rule" aria-hidden="true"></span>
       </div>
-      ${cover ? `<div class="pd-card-photo"><img src="${escapeAttr(cover)}" alt="${escapeAttr(title)}"></div>` : ''}
+      ${cover ? `<div class="pd-card-photo"><img src="${escapeAttr(thumbUrl(cover, 1200))}" alt="${escapeAttr(title)}" decoding="async"></div>` : ''}
     </header>
 
     <div class="pd-facts">
