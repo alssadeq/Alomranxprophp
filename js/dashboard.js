@@ -1374,17 +1374,35 @@
         try { d = new Date(p.updatedAt).toLocaleDateString('ar-SA-u-ca-gregory', { dateStyle: 'medium' }); } catch (e) {}
         $('cpMeta').textContent = [fmt(p.size || 0), d ? 'آخر تحديث ' + d : ''].filter(Boolean).join(' · ');
         $('cpVisible').checked = p.visible !== false;
+        $('cpEnabled').checked = p.enabled !== false;
+        status(p);
         $('cpOpen').href = '/profile?v=' + encodeURIComponent(p.file);
       };
-      const load = async () => { try { const s = await api('/api/settings'); show(s.companyProfile); } catch (e) {} };
+      // ملخص الحالة بلغة واضحة
+      const status = (p) => {
+        const on = p.enabled !== false, btn = p.visible !== false;
+        const box = $('cpStatus');
+        box.className = 'cp-status ' + (on ? (btn ? 'is-on' : 'is-link') : 'is-off');
+        box.textContent = !on ? '⛔ الملف موقوف: الرابط لا يعمل والزر مخفي من صفحة من نحن.'
+          : btn ? '✅ الملف متاح: يظهر الزر في صفحة من نحن، والرابط يعمل.'
+          : '🔗 الزر مخفي من صفحة من نحن، والرابط يعمل لمن أرسلته له.';
+        $('cpVisible').disabled = !on;
+        $('cpVisible').closest('.cp-switch').classList.toggle('is-disabled', !on);
+      };
+      let cur = null;
+      const patch = async (body, okMsg, input) => {
+        try {
+          const r = await api('/api/settings/company-profile', { method: 'PATCH', body: JSON.stringify(body) });
+          cur = r.companyProfile; status(cur); showToast(okMsg);
+        } catch (err) { msg.textContent = err.message; input.checked = !input.checked; }
+      };
+      $('cpEnabled').addEventListener('change', (e) => patch({ enabled: e.target.checked }, e.target.checked ? 'تم تفعيل رابط الملف التعريفي' : 'تم إيقاف رابط الملف التعريفي', e.target));
+      const load = async () => { try { const s = await api('/api/settings'); cur = s.companyProfile; show(cur); } catch (e) {} };
       $('cpCopy').addEventListener('click', async () => {
         try { await navigator.clipboard.writeText(link); showToast('تم نسخ رابط الملف التعريفي'); }
         catch (e) { $('cpLink').select(); document.execCommand('copy'); showToast('تم نسخ الرابط'); }
       });
-      $('cpVisible').addEventListener('change', async (e) => {
-        try { await api('/api/settings/company-profile', { method: 'PATCH', body: JSON.stringify({ visible: e.target.checked }) }); showToast(e.target.checked ? 'سيظهر الزر في صفحة من نحن' : 'أُخفي الزر من صفحة من نحن'); }
-        catch (err) { msg.textContent = err.message; e.target.checked = !e.target.checked; }
-      });
+      $('cpVisible').addEventListener('change', (e) => patch({ visible: e.target.checked }, e.target.checked ? 'سيظهر الزر في صفحة من نحن' : 'أُخفي الزر من صفحة من نحن', e.target));
       $('cpUploadBtn').addEventListener('click', () => {
         const f = $('cpFile').files[0];
         if (!f) { msg.textContent = 'اختر ملف PDF أولاً.'; return; }

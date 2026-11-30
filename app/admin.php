@@ -1155,7 +1155,8 @@ function api_company_profile_upload(): void {
     $s = settings_mutate(function (&$s) use ($name, $orig, $f, &$old) {
         $cur = is_array($s['companyProfile'] ?? null) ? $s['companyProfile'] : [];
         $old = $cur['file'] ?? null;
-        $s['companyProfile'] = ['file' => $name, 'name' => $orig, 'size' => (int)$f['size'], 'updatedAt' => now_iso(), 'visible' => ($cur['visible'] ?? true) !== false];
+        $s['companyProfile'] = ['file' => $name, 'name' => $orig, 'size' => (int)$f['size'], 'updatedAt' => now_iso(),
+            'visible' => ($cur['visible'] ?? true) !== false, 'enabled' => ($cur['enabled'] ?? true) !== false];
     });
     if ($old && $old !== $name && preg_match('/^company-profile-[a-f0-9]{16}\.pdf$/', $old)) @unlink(UPLOADS_DIR . '/' . $old);
     log_activity('update', 'settings', 'رفع ملف الشركة التعريفي: ' . $orig);
@@ -1164,12 +1165,19 @@ function api_company_profile_upload(): void {
 
 function api_company_profile_patch(): void {
     require_admin();
-    $v = json_body()['visible'] ?? null;
-    if (!is_bool($v)) send_json(['error' => 'قيمة visible يجب أن تكون true أو false.'], 400);
-    $s = settings_mutate(function (&$s) use ($v) {
+    $b = json_body();
+    $set = [];
+    foreach (['visible', 'enabled'] as $k) {
+        if (!array_key_exists($k, $b)) continue;
+        if (!is_bool($b[$k])) send_json(['error' => "قيمة $k يجب أن تكون true أو false."], 400);
+        $set[$k] = $b[$k];
+    }
+    if (!$set) send_json(['error' => 'لا توجد تغييرات.'], 400);
+    $s = settings_mutate(function (&$s) use ($set) {
         if (!is_array($s['companyProfile'] ?? null)) return [404, 'لم يُرفع ملف تعريفي بعد.'];
-        $s['companyProfile']['visible'] = $v;
+        foreach ($set as $k => $v) $s['companyProfile'][$k] = $v;
     });
+    log_activity('update', 'settings', 'ملف الشركة التعريفي: ' . implode('، ', array_map(fn($k, $v) => ($k === 'enabled' ? 'الرابط ' : 'الزر ') . ($v ? 'ظاهر' : 'مخفي'), array_keys($set), $set)));
     send_json(['ok' => true, 'companyProfile' => $s['companyProfile']]);
 }
 
@@ -1188,7 +1196,8 @@ function api_company_profile_delete(): void {
 // الملف نفسه: يُعرض داخل المتصفح (inline) مع دعم التحميل الجزئي (Range) لتسريع العرض
 function serve_company_profile(bool $download = false): void {
     $meta = company_profile_meta();
-    $path = company_profile_path($meta);
+    // الرابط موقوف من لوحة التحكم: يتصرف كأن الملف غير موجود
+    $path = ($meta['enabled'] ?? true) === false ? null : company_profile_path($meta);
     if (!$path) { http_response_code(404); header('Content-Type: text/plain; charset=utf-8'); echo 'الملف التعريفي غير متاح حالياً.'; exit; }
     $size = filesize($path);
     $mtime = filemtime($path);

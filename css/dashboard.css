@@ -1191,3 +1191,22 @@ body[data-theme="dark"] .pc-fieldset legend{ color: var(--sand); }
 .cp-progress i{ display:block; height:100%; width:0; background:linear-gradient(90deg, var(--sand-strong), var(--sand)); transition:width .2s ease; }
 body[data-theme="dark"] .cp-current{ background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.12); }
 body[data-theme="dark"] .cp-file strong{ color:#eee; }
+
+/* مفاتيح إظهار/إخفاء ملف الشركة */
+.cp-toggles{ display:flex; flex-direction:column; gap:10px; }
+.cp-switch{ display:flex; align-items:flex-start; gap:12px; cursor:pointer; }
+.cp-switch input{ position:absolute; opacity:0; width:1px; height:1px; }
+.cp-slider{ position:relative; flex-shrink:0; width:46px; height:26px; border-radius:999px; background:#cfc9c0; transition:background-color .2s ease; margin-top:2px; }
+.cp-slider::after{ content:""; position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.2); transition:transform .2s ease; }
+.cp-switch input:checked + .cp-slider{ background:var(--navy); }
+.cp-switch input:checked + .cp-slider::after{ transform:translateX(-20px); background:var(--sand); }
+.cp-switch input:focus-visible + .cp-slider{ outline:2px solid var(--sand); outline-offset:2px; }
+.cp-switch.is-disabled{ opacity:.5; cursor:not-allowed; }
+.cp-sw-text strong{ display:block; font-size:14.5px; color:var(--navy); }
+.cp-sw-text small{ display:block; font-size:12.5px; color:#6b6e72; margin-top:2px; line-height:1.6; }
+.cp-status{ font-size:13.5px; font-weight:600; padding:9px 12px; border-radius:10px; }
+.cp-status.is-on{ background:#e9f4ec; color:#1f6b3a; }
+.cp-status.is-link{ background:#f4efe4; color:#6d5a3a; }
+.cp-status.is-off{ background:#f8e8e6; color:#9b2c22; }
+body[data-theme="dark"] .cp-sw-text strong{ color:#eee; }
+body[data-theme="dark"] .cp-status{ filter:brightness(.9); }

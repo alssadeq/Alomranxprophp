@@ -95,3 +95,14 @@ body[data-theme="dark"] .ai-switch span{ background:#3a3a3f; }
 @media (max-width:520px){ .ai-key-row, .ai-preview-form{ flex-wrap:wrap; } .ai-key-row .btn, .ai-preview-form .btn{ width:100%; } }
 .ai-agent-card input[type="number"]{ width:100%; border:1.3px solid #d8d3ca; background:#fcfbfa; border-radius:10px; padding:9px 10px; font-size:14px; font-family:inherit; outline:none; }
 .ai-agent-card input[type="number"]:focus{ border-color:var(--sand-strong); }
+
+/* بطاقة «إلغاء آخر تحديث» */
+.undo-update-card{ border:1.5px solid #ecd4cf; background:linear-gradient(135deg, #fff, #fcf6f4); }
+.undo-update-card[hidden]{ display:none; }
+.undo-row{ display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.undo-info{ min-width:0; flex:1; }
+.undo-kicker{ display:inline-block; font-size:12px; font-weight:700; color:#9b2c22; background:#f8e8e6; padding:3px 10px; border-radius:999px; margin-bottom:6px; }
+.undo-info h3{ margin:0 0 4px; font-size:17px; color:var(--navy); }
+.undo-info .form-note{ margin:0; }
+#undoUpdateBtn[hidden]{ display:none; }
+@media (max-width:600px){ #undoUpdateBtn{ width:100%; } }

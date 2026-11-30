@@ -1562,5 +1562,5 @@ function applyTextHighlight() {
 function applyCompanyProfile(p) {
   const el = document.getElementById('companyProfileCta');
   if (!el) return;
-  el.hidden = !(p && p.file && p.visible !== false);
+  el.hidden = !(p && p.file && p.visible !== false && p.enabled !== false);
 }

@@ -560,7 +560,13 @@
           <button type="button" class="btn btn-dark btn-sm" id="cpCopy">نسخ الرابط</button>
           <a class="btn btn-outline btn-sm" id="cpOpen" href="/profile" target="_blank" rel="noopener">معاينة</a>
         </div>
-        <label class="perm-check"><input type="checkbox" id="cpVisible"> إظهار زر «استعراض ملف الشركة» في صفحة من نحن</label>
+        <div class="cp-toggles">
+          <label class="cp-switch"><input type="checkbox" id="cpEnabled"><span class="cp-slider" aria-hidden="true"></span>
+            <span class="cp-sw-text"><strong>تفعيل رابط الملف</strong><small id="cpEnabledHint">عند الإيقاف لا يُفتح الملف لأي أحد، حتى من أرسلت له الرابط</small></span></label>
+          <label class="cp-switch"><input type="checkbox" id="cpVisible"><span class="cp-slider" aria-hidden="true"></span>
+            <span class="cp-sw-text"><strong>إظهار الزر في صفحة «من نحن»</strong><small>عند الإخفاء يبقى الرابط يعمل لمن أرسلته له فقط</small></span></label>
+        </div>
+        <div class="cp-status" id="cpStatus"></div>
       </div>
       <div class="cp-upload">
         <input type="file" id="cpFile" accept="application/pdf,.pdf">
