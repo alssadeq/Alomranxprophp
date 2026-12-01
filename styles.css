@@ -1805,3 +1805,6 @@ footer a:hover{ color:#75674f; }
   .page-hero-banner{ margin-bottom:30px; }
   .page-hero.ph-split p{ font-size:16px; }
 }
+
+/* إزالة مسار الصفحة (الرئيسية / ...) من رأس جميع الصفحات */
+.page-hero .breadcrumb, .pd-card-breadcrumb{ display:none !important; }
