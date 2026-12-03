@@ -4320,8 +4320,16 @@
       const p = currentUser.permissions || {};
       const canView = currentUser.isAdmin || p.manageChat || p.viewMessages || p.replyMessages;
       if (!canView) { document.querySelector('.dash-tab[data-tab="chat"]')?.classList.add('hidden'); return; }
-      if (!currentUser.isAdmin) document.getElementById('chatSettingsCard')?.remove();
-      else { loadChatSettings(); document.getElementById('saveChatSettingsBtn')?.addEventListener('click', saveChatCenter); }
+      if (!currentUser.isAdmin) { document.getElementById('chatSubSettings')?.remove(); document.getElementById('chatSubtabs')?.remove(); }
+      else {
+        // إعدادات المحادثة في تبويب مستقل حتى لا تظهر تحت المحادثة أثناء الرد على العملاء
+        const showChatSub = (sub) => {
+          document.querySelectorAll('.chat-subtab').forEach(b => { const on = b.dataset.chatSub === sub; b.classList.toggle('is-active', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
+          document.querySelectorAll('.chat-sub').forEach(d => d.classList.toggle('is-active', d.dataset.chatSub === sub));
+        };
+        document.querySelectorAll('.chat-subtab').forEach(b => b.addEventListener('click', () => showChatSub(b.dataset.chatSub)));
+        loadChatSettings(); document.getElementById('saveChatSettingsBtn')?.addEventListener('click', saveChatCenter);
+      }
       document.getElementById('chatRefreshBtn')?.addEventListener('click', () => { loadChatList(); if (chatDesk.openId) openChat(chatDesk.openId); });
       document.querySelectorAll('[data-chat-filter]').forEach(b => b.onclick = () => {
         chatDesk.filter = b.dataset.chatFilter;

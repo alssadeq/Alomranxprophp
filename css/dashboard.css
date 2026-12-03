@@ -1210,3 +1210,20 @@ body[data-theme="dark"] .cp-file strong{ color:#eee; }
 .cp-status.is-off{ background:#f8e8e6; color:#9b2c22; }
 body[data-theme="dark"] .cp-sw-text strong{ color:#eee; }
 body[data-theme="dark"] .cp-status{ filter:brightness(.9); }
+
+/* المحادثات: تبويب للمحادثات والرد، وتبويب مستقل لإعدادات المحادثة */
+.chat-subtabs{
+  display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; margin-bottom:16px;
+  background: var(--navy, #1E2A32); border-radius:14px;
+}
+.chat-subtab{
+  padding:11px 12px; border:0; border-radius:10px; cursor:pointer; font:inherit; font-weight:700;
+  background:transparent; color:rgba(255,255,255,.82); transition: background .2s, color .2s;
+}
+.chat-subtab:hover{ background: rgba(255,255,255,.08); color:#fff; }
+.chat-subtab.is-active{ background:#fff; color: var(--navy, #1E2A32); box-shadow:0 4px 12px rgba(0,0,0,.15); }
+.chat-subtab:focus-visible{ outline:2px solid var(--sand, #C9B895); outline-offset:2px; }
+body[data-theme="dark"] .chat-subtabs{ background:#0f171d; border:1px solid rgba(255,255,255,.08); }
+body[data-theme="dark"] .chat-subtab.is-active{ background: var(--sand, #C9B895); color:#1E2A32; }
+.chat-sub{ display:none; }
+.chat-sub.is-active{ display:block; }

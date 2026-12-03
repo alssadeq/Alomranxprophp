@@ -831,6 +831,11 @@
   <!-- ============ تبويب الحساب والمستخدمين ============ -->
   <!-- ============ تبويب الرسائل ============ -->
   <section id="tab-chat" class="dash-panel">
+    <div class="chat-subtabs" id="chatSubtabs" role="tablist" aria-label="أقسام المحادثات">
+      <button type="button" class="chat-subtab is-active" data-chat-sub="desk" role="tab" aria-selected="true" aria-controls="chatSubDesk">المحادثات والرد</button>
+      <button type="button" class="chat-subtab" data-chat-sub="settings" role="tab" aria-selected="false" aria-controls="chatSubSettings" id="chatSettingsSubtab">إعدادات المحادثة</button>
+    </div>
+    <div class="chat-sub is-active" id="chatSubDesk" data-chat-sub="desk" role="tabpanel">
     <div class="card"><div class="card-head-row"><h2>مركز المحادثات</h2><div class="chat-head-tools"><span id="chatStaffOnline" class="chat-staff-online"></span><button id="chatRefreshBtn" class="btn btn-outline btn-sm">تحديث</button></div></div><div class="overview-stats-grid" id="chatAnalytics"></div></div>
     <div class="card chat-desk">
       <div class="chat-desk-list">
@@ -843,9 +848,12 @@
       </div>
       <div class="chat-desk-view" id="chatDeskView"><p class="muted chat-desk-empty">اختر محادثة من القائمة لعرضها والرد عليها.</p></div>
     </div>
+    </div>
+    <div class="chat-sub" id="chatSubSettings" data-chat-sub="settings" role="tabpanel">
     <div class="card" id="chatSettingsCard"><h2>إعدادات المحادثة</h2><p class="form-note">التحكم في القنوات والذكاء الاصطناعي والرسائل السريعة وظهور زر التواصل دون تغيير هوية الموقع.</p><div class="form-grid"><label class="dev-switch-label"><input id="chatEnabled" type="checkbox"> تشغيل المحادثة</label><label class="dev-switch-label"><input id="chatAiEnabled" type="checkbox"> تشغيل الذكاء الاصطناعي</label><label class="dev-switch-label"><input id="chatHumanEnabled" type="checkbox"> خدمة العملاء</label><label class="dev-switch-label"><input id="chatWhatsappEnabled" type="checkbox"> واتساب</label><label class="dev-switch-label"><input id="chatCallEnabled" type="checkbox"> الاتصال</label></div><div class="form-grid"><div class="form-field"><label>اسم المساعد</label><input id="chatAssistantName"></div><div class="form-field"><label>رقم الاتصال</label><input id="chatPhone" inputmode="tel"></div><div class="form-field"><label>رقم واتساب</label><input id="chatWhatsapp" inputmode="tel"></div><div class="form-field"><label>رسالة الترحيب</label><textarea id="chatWelcome" rows="3"></textarea><p class="form-note">تظهر تحت التحية الثابتة: «مرحباً [اسم الزائر] في العمران الذهبية للمقاولات العامة». اتركها فارغة للاكتفاء بالتحية.</p></div><div class="form-field"><label>رسالة خارج أوقات العمل</label><textarea id="chatOffline" rows="3"></textarea></div></div><div class="form-field"><label>رسالة عدم توفر موظف</label><textarea id="chatUnavailable" rows="3" placeholder="نعتذر منك، موظفو خدمة العملاء مشغولون في الوقت الحالي. يمكنك التواصل معنا مباشرة عبر واتساب..."></textarea><p class="form-note">تظهر للعميل مع زر واتساب عندما يطلب التحدث مع موظف ولا يوجد موظف متصل بلوحة التحكم لديه صلاحية الرد. اتركها فارغة لاستخدام الرسالة الافتراضية.</p></div>
       <div class="form-field"><label>اقتراحات المحادثة وردودها التلقائية</label><p class="form-note">تظهر كأزرار أسفل المحادثة. عند الضغط عليها يظهر الرد التلقائي فوراً. اترك الرد فارغاً لاستخدام الرد الافتراضي لنوع الاقتراح (مثلاً «خدماتنا» يعرض قائمة الخدمات من الموقع، و«واتساب» يعرض زراً لفتح واتساب). اقتراح من نوع «رسالة» بدون رد يُرسل للمساعد الذكي.</p><div id="chatQrList" class="qr-list"></div><button type="button" id="chatQrAdd" class="btn btn-outline btn-sm">+ إضافة اقتراح</button></div>
       <div class="form-field"><label>الردود الجاهزة</label><p class="form-note">إذا كتب العميل رسالة قصيرة تحتوي على إحدى الكلمات (مثل «السلام عليكم» أو «شكراً») يُرسل له الرد المحدد فوراً. افصل بين الكلمات بفاصلة. لا يهم وجود التشكيل أو اختلاف الهمزات، وتُطابق الكلمات كاملة فقط (فكلمة «سلام» لا تُطابق «استلام»).</p><div id="chatCannedList" class="qr-list"></div><button type="button" id="chatCannedAdd" class="btn btn-outline btn-sm">+ إضافة رد جاهز</button></div><button id="saveChatSettingsBtn" class="btn btn-dark">حفظ إعدادات المحادثة</button><p id="chatSettingsMsg" class="form-note"></p></div>
+    </div>
   </section>
 
   <!-- ============ تبويب التقييمات ============ -->
